@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Formulario Equipo - SIE CMMS</title>
+</head>
+<body>
+    <h1>Formulario Equipo</h1>
+    <div th:if="${error}" th:text="${error}"></div>
+    <form th:object="${equipoForm}" method="post">
+        <input type="text" th:field="*{codigo}" placeholder="Código" />
+        <span th:errors="*{codigo}"></span>
+        <input type="text" th:field="*{nombre}" placeholder="Nombre" />
+        <span th:errors="*{nombre}"></span>
+        <select th:field="*{tipo}">
+            <option th:each="t : ${tiposEquipo}" th:value="${t}" th:text="${t}"></option>
+        </select>
+        <input type="text" th:field="*{ubicacion}" placeholder="Ubicación" />
+        <span th:errors="*{ubicacion}"></span>
+        <select th:field="*{criticidad}">
+            <option th:each="c : ${criticidades}" th:value="${c}" th:text="${c}"></option>
+        </select>
+        <select th:field="*{estado}">
+            <option th:each="e : ${estadosEquipo}" th:value="${e}" th:text="${e}"></option>
+        </select>
+        <input type="number" step="0.01" th:field="*{horasUso}" placeholder="Horas de Uso" />
+        <span th:errors="*{horasUso}"></span>
+        <button type="submit">Guardar</button>
+    </form>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Equipos - SIE CMMS</title>
+</head>
+<body>
+    <h1>Equipos</h1>
+    <div th:if="${mensajeExito}" th:text="${mensajeExito}"></div>
+    <div th:if="${mensajeError}" th:text="${mensajeError}"></div>
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Tipo</th>
+                <th>Ubicación</th>
+                <th>Criticidad</th>
+                <th>Estado</th>
+                <th>Horas de Uso</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="e : ${equipos}">
+                <td th:text="${e.codigo}"></td>
+                <td th:text="${e.nombre}"></td>
+                <td th:text="${e.tipo}"></td>
+                <td th:text="${e.ubicacion}"></td>
+                <td th:text="${e.criticidad}"></td>
+                <td th:text="${e.estado}"></td>
+                <td th:text="${e.horasUso}"></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

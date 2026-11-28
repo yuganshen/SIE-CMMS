@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Formulario Usuario - SIE CMMS</title>
+</head>
+<body>
+    <h1>Formulario Usuario</h1>
+    <div th:if="${error}" th:text="${error}"></div>
+    <form th:object="${usuarioForm}" method="post">
+        <input type="text" th:field="*{username}" placeholder="Usuario" />
+        <span th:errors="*{username}"></span>
+        <input type="text" th:field="*{nombreCompleto}" placeholder="Nombre Completo" />
+        <span th:errors="*{nombreCompleto}"></span>
+        <input type="password" th:field="*{password}" placeholder="Contraseña" />
+        <span th:errors="*{password}"></span>
+        <select th:field="*{rol}">
+            <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option>
+        </select>
+        <button type="submit">Guardar</button>
+    </form>
+</body>
+</html>

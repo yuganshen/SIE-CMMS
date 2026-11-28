@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ejecutar Orden de Trabajo - SIE CMMS</title>
+</head>
+<body>
+    <h1>Ejecutar Orden de Trabajo</h1>
+    <div th:if="${mensajeExito}" th:text="${mensajeExito}"></div>
+    <div th:if="${mensajeError}" th:text="${mensajeError}"></div>
+
+    <p>Código: <span th:text="${orden.codigo}"></span></p>
+    <p>Equipo: <span th:text="${orden.equipo != null ? orden.equipo.codigo : ''}"></span></p>
+    <p>Estado: <span th:text="${orden.estado}"></span></p>
+
+    <h2>Repuestos</h2>
+    <ul>
+        <li th:each="r : ${repuestos}">
+            <span th:text="${r.repuesto.descripcion}"></span>: 
+            <span th:text="${r.cantidad}"></span> x 
+            <span th:text="${r.costoUnitario}"></span> = 
+            <span th:text="${r.subtotal}"></span>
+            <form th:action="@{'/ordenes/' + ${orden.id} + '/repuestos/' + ${r.repuesto.id} + '/quitar'}" method="post" style="display:inline;">
+                <button type="submit">Quitar</button>
+            </form>
+        </li>
+    </ul>
+
+    <h3>Agregar Repuesto</h3>
+    <form th:action="@{'/ordenes/' + ${orden.id} + '/repuestos'}" th:object="${agregarRepuestoForm}" method="post">
+        <select th:field="*{repuestoId}">
+            <option th:each="rep : ${repuestosCatalogo}" th:value="${rep.id}" th:text="${rep.codigo + ' - ' + rep.descripcion}"></option>
+        </select>
+        <input type="number" step="0.01" th:field="*{cantidad}" placeholder="Cantidad" />
+        <button type="submit">Agregar Repuesto</button>
+    </form>
+
+    <h2>Finalizar Orden</h2>
+    <form th:action="@{'/ordenes/' + ${orden.id} + '/finalizar'}" th:object="${finalizarOrdenForm}" method="post">
+        <label>Horas Trabajadas:</label>
+        <input type="number" step="0.01" th:field="*{horasTrabajadas}" />
+        <label>Horas Parada:</label>
+        <input type="number" step="0.01" th:field="*{horasParada}" />
+        <label>Observaciones:</label>
+        <textarea th:field="*{observaciones}"></textarea>
+        <button type="submit">Finalizar Orden</button>
+    </form>
+</body>
+</html>

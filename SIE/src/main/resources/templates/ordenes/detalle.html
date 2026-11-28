@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalle de Orden de Trabajo - SIE CMMS</title>
+</head>
+<body>
+    <h1>Detalle de Orden de Trabajo</h1>
+    <div th:if="${mensajeExito}" th:text="${mensajeExito}"></div>
+    <div th:if="${mensajeError}" th:text="${mensajeError}"></div>
+
+    <p>Código: <span th:text="${orden.codigo}"></span></p>
+    <p>Estado: <span th:text="${orden.estado}"></span></p>
+    <p>Equipo: <span th:text="${orden.equipo != null ? orden.equipo.codigo : ''}"></span></p>
+    <p>Tipo: <span th:text="${orden.tipo}"></span></p>
+    <p>Prioridad: <span th:text="${orden.prioridad}"></span></p>
+    <p>Vencida: <span th:text="${esVencida ? 'SÍ' : 'NO'}"></span></p>
+    <p>Costo Total: <span th:text="${orden.costoTotal}"></span></p>
+
+    <h2>Repuestos Utilizados</h2>
+    <ul>
+        <li th:each="r : ${repuestos}">
+            <span th:text="${r.repuesto.descripcion}"></span> - 
+            <span th:text="${r.cantidad}"></span> x 
+            <span th:text="${r.costoUnitario}"></span> = 
+            <span th:text="${r.subtotal}"></span>
+        </li>
+    </ul>
+
+    <h2>Historial de Estados</h2>
+    <ul>
+        <li th:each="h : ${historial}">
+            <span th:text="${h.fechaHora}"></span>: 
+            <span th:text="${h.estadoAnterior}"></span> -> 
+            <span th:text="${h.estadoNuevo}"></span> 
+            (por: <span th:text="${h.usuario != null ? h.usuario.username : ''}"></span>) - 
+            <span th:text="${h.comentario}"></span>
+        </li>
+    </ul>
+</body>
+</html>

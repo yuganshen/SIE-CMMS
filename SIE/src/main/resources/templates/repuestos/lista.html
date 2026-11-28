@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Repuestos - SIE CMMS</title>
+</head>
+<body>
+    <h1>Catálogo de Repuestos</h1>
+    <div th:if="${mensajeExito}" th:text="${mensajeExito}"></div>
+    <div th:if="${mensajeError}" th:text="${mensajeError}"></div>
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Descripción</th>
+                <th>Unidad</th>
+                <th>Costo Unitario</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="r : ${repuestos}">
+                <td th:text="${r.codigo}"></td>
+                <td th:text="${r.descripcion}"></td>
+                <td th:text="${r.unidad}"></td>
+                <td th:text="${r.costoUnitario}"></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

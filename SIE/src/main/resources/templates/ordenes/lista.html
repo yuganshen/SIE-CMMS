@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Órdenes de Trabajo - SIE CMMS</title>
+</head>
+<body>
+    <h1>Órdenes de Trabajo</h1>
+    <div th:if="${mensajeExito}" th:text="${mensajeExito}"></div>
+    <div th:if="${mensajeError}" th:text="${mensajeError}"></div>
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Equipo</th>
+                <th>Tipo</th>
+                <th>Prioridad</th>
+                <th>Estado</th>
+                <th>Fecha Programada</th>
+                <th>Técnico</th>
+                <th>Vencida</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="o : ${ordenes}">
+                <td th:text="${o.codigo}"></td>
+                <td th:text="${o.equipo != null ? o.equipo.codigo : ''}"></td>
+                <td th:text="${o.tipo}"></td>
+                <td th:text="${o.prioridad}"></td>
+                <td th:text="${o.estado}"></td>
+                <td th:text="${o.fechaProgramada}"></td>
+                <td th:text="${o.tecnico != null ? o.tecnico.nombreCompleto : 'Sin asignar'}"></td>
+                <td th:text="${o.isVencida() ? 'SÍ' : 'NO'}"></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Usuarios - SIE CMMS</title>
+</head>
+<body>
+    <h1>Usuarios</h1>
+    <div th:if="${mensajeExito}" th:text="${mensajeExito}"></div>
+    <div th:if="${mensajeError}" th:text="${mensajeError}"></div>
+    <table>
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Nombre</th>
+                <th>Rol</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="u : ${usuarios}">
+                <td th:text="${u.username}"></td>
+                <td th:text="${u.nombreCompleto}"></td>
+                <td th:text="${u.rol}"></td>
+                <td th:text="${u.activo ? 'Activo' : 'Inactivo'}"></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

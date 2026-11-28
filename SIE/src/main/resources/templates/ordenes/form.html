@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nueva Orden de Trabajo - SIE CMMS</title>
+</head>
+<body>
+    <h1>Nueva Orden de Trabajo</h1>
+    <div th:if="${error}" th:text="${error}"></div>
+    <form th:action="@{/ordenes/nueva}" th:object="${ordenForm}" method="post">
+        <div>
+            <label for="equipoId">Equipo:</label>
+            <select id="equipoId" th:field="*{equipoId}">
+                <option th:each="eq : ${equipos}" th:value="${eq.id}" th:text="${eq.codigo + ' - ' + eq.nombre}"></option>
+            </select>
+        </div>
+        <div>
+            <label for="tipo">Tipo:</label>
+            <select id="tipo" th:field="*{tipo}">
+                <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}"></option>
+            </select>
+        </div>
+        <div>
+            <label for="prioridad">Prioridad:</label>
+            <select id="prioridad" th:field="*{prioridad}">
+                <option th:each="p : ${prioridades}" th:value="${p}" th:text="${p}"></option>
+            </select>
+        </div>
+        <div>
+            <label for="descripcion">Descripción:</label>
+            <input type="text" id="descripcion" th:field="*{descripcion}" />
+        </div>
+        <div>
+            <label for="fechaProgramada">Fecha Programada:</label>
+            <input type="date" id="fechaProgramada" th:field="*{fechaProgramada}" />
+        </div>
+        <div>
+            <label for="fechaFalla">Fecha Falla (solo correctivo):</label>
+            <input type="datetime-local" id="fechaFalla" th:field="*{fechaFalla}" />
+        </div>
+        <button type="submit">Guardar</button>
+    </form>
+</body>
+</html>

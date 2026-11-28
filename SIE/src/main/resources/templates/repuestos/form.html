@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Formulario Repuesto - SIE CMMS</title>
+</head>
+<body>
+    <h1>Formulario Repuesto</h1>
+    <div th:if="${error}" th:text="${error}"></div>
+    <form th:object="${repuestoForm}" method="post">
+        <input type="text" th:field="*{codigo}" placeholder="Código" />
+        <span th:errors="*{codigo}"></span>
+        <input type="text" th:field="*{descripcion}" placeholder="Descripción" />
+        <span th:errors="*{descripcion}"></span>
+        <input type="text" th:field="*{unidad}" placeholder="Unidad" />
+        <span th:errors="*{unidad}"></span>
+        <input type="number" step="0.01" th:field="*{costoUnitario}" placeholder="Costo Unitario" />
+        <span th:errors="*{costoUnitario}"></span>
+        <button type="submit">Guardar</button>
+    </form>
+</body>
+</html>

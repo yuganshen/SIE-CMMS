@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalle de Equipo - SIE CMMS</title>
+</head>
+<body>
+    <h1>Detalle de Equipo</h1>
+    <div th:if="${mensajeExito}" th:text="${mensajeExito}"></div>
+    <div th:if="${mensajeError}" th:text="${mensajeError}"></div>
+    <div th:if="${equipo}">
+        <p>Código: <span th:text="${equipo.codigo}"></span></p>
+        <p>Nombre: <span th:text="${equipo.nombre}"></span></p>
+        <p>Horas de Uso: <span th:text="${equipo.horasUso}"></span></p>
+        <form th:action="@{'/equipos/' + ${equipo.id} + '/horas'}" method="post">
+            <input type="number" step="0.01" name="horas" placeholder="Nuevas horas de uso" />
+            <button type="submit">Actualizar Horas</button>
+        </form>
+    </div>
+    <h2>Historial de Órdenes de Trabajo</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Código OT</th>
+                <th>Tipo</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="ot : ${ordenes}">
+                <td th:text="${ot.codigo}"></td>
+                <td th:text="${ot.tipo}"></td>
+                <td th:text="${ot.estado}"></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

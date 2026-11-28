@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mis Órdenes - SIE CMMS</title>
+</head>
+<body>
+    <h1>Mis Órdenes de Trabajo</h1>
+    <div th:if="${mensajeExito}" th:text="${mensajeExito}"></div>
+    <div th:if="${mensajeError}" th:text="${mensajeError}"></div>
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Equipo</th>
+                <th>Tipo</th>
+                <th>Prioridad</th>
+                <th>Estado</th>
+                <th>Fecha Programada</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="o : ${ordenes}">
+                <td th:text="${o.codigo}"></td>
+                <td th:text="${o.equipo != null ? o.equipo.codigo : ''}"></td>
+                <td th:text="${o.tipo}"></td>
+                <td th:text="${o.prioridad}"></td>
+                <td th:text="${o.estado}"></td>
+                <td th:text="${o.fechaProgramada}"></td>
+                <td>
+                    <a th:href="@{'/ordenes/' + ${o.id}}">Ver</a>
+                    <a th:if="${o.estado.name() == 'EN_EJECUCION'}" th:href="@{'/ordenes/' + ${o.id} + '/ejecutar'}">Ejecutar</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>
