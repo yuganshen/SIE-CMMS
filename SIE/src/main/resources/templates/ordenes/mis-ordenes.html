@@ -1,39 +1,45 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Mis Órdenes - SIE CMMS</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Mis órdenes')}"></head>
 <body>
-    <h1>Mis Órdenes de Trabajo</h1>
-    <div th:if="${mensajeExito}" th:text="${mensajeExito}"></div>
-    <div th:if="${mensajeError}" th:text="${mensajeError}"></div>
-    <table>
-        <thead>
-            <tr>
-                <th>Código</th>
-                <th>Equipo</th>
-                <th>Tipo</th>
-                <th>Prioridad</th>
-                <th>Estado</th>
-                <th>Fecha Programada</th>
-                <th>Acción</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:each="o : ${ordenes}">
-                <td th:text="${o.codigo}"></td>
-                <td th:text="${o.equipo != null ? o.equipo.codigo : ''}"></td>
-                <td th:text="${o.tipo}"></td>
-                <td th:text="${o.prioridad}"></td>
-                <td th:text="${o.estado}"></td>
-                <td th:text="${o.fechaProgramada}"></td>
-                <td>
-                    <a th:href="@{'/ordenes/' + ${o.id}}">Ver</a>
-                    <a th:if="${o.estado.name() == 'EN_EJECUCION'}" th:href="@{'/ordenes/' + ${o.id} + '/ejecutar'}">Ejecutar</a>
-                </td>
-            </tr>
-        </tbody>
-    </table>
+<div th:replace="~{fragments/layout :: layout(~{::contenido})}">
+<section th:fragment="contenido">
+    <div class="page-header"><div><h1>Mis órdenes</h1><p>Órdenes aprobadas y asignadas a su usuario</p></div></div>
+
+    <div class="kpi-grid-four">
+        <div class="kpi-card"><div class="kpi-label">Por iniciar</div><div class="kpi-value" th:text="${porIniciar}">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">En ejecución</div><div class="kpi-value" th:text="${enEjercicio}">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Vencidas</div><div class="kpi-value text-danger" th:text="${vencidas}">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Finalizadas este mes</div><div class="kpi-value" th:text="${finalizadasMes}">0</div></div>
+    </div>
+
+    <div class="order-tabs" role="tablist">
+        <button type="button" class="active" data-filter="pending">Pendientes (<span th:text="${pendientes}"></span>)</button>
+        <button type="button" data-filter="finished">Finalizadas (<span th:text="${finalizadas}"></span>)</button>
+        <button type="button" data-filter="all">Todas (<span th:text="${#lists.size(ordenes)}"></span>)</button>
+    </div>
+
+    <div class="order-card-list">
+        <article th:each="o : ${ordenes}" class="order-list-card"
+                 th:attr="data-filter=${o.estado.name() == 'APROBADA' or o.estado.name() == 'EN_EJECUCION' ? 'pending' : (o.estado.name() == 'EJECUTADA' or o.estado.name() == 'CERRADA' ? 'finished' : 'all')}">
+            <div class="order-card-main">
+                <div class="order-card-top"><strong th:text="${o.codigo}"></strong><span th:text="${o.estado}" th:class="'badge-estado badge-' + ${o.estado.name()}"></span><span th:text="${o.prioridad}" th:class="'badge-pill badge-' + ${o.prioridad.name()}"></span></div>
+                <div th:if="${o.isVencida(hoy)}" class="text-vencida small mb-1"><i class="bi bi-exclamation-triangle-fill"></i> Vencida hace <span th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(o.fechaProgramada,hoy)}"></span> días</div>
+                <h3 th:text="${o.equipo.codigo + ' · ' + o.equipo.nombre}"></h3>
+                <p th:text="${o.descripcion}"></p>
+                <div class="order-card-foot"><span th:text="${o.tipo}"></span><span>·</span><span th:text="${#temporals.format(o.fechaProgramada,'dd/MM/yyyy')}"></span><span>·</span><span th:text="${o.equipo.ubicacion}"></span></div>
+            </div>
+            <div class="order-card-action">
+                <a th:if="${o.estado.name() == 'EN_EJECUCION'}" th:href="@{/ordenes/{id}/ejecutar(id=${o.id})}" class="btn btn-brand">Continuar ejecución</a>
+                <form th:if="${o.estado.name() == 'APROBADA'}" th:action="@{/ordenes/{id}/iniciar(id=${o.id})}" method="post"><button class="btn btn-brand" type="submit">Iniciar ejecución</button></form>
+                <a th:if="${o.estado.name() != 'EN_EJECUCION' and o.estado.name() != 'APROBADA'}" th:href="@{/ordenes/{id}(id=${o.id})}" class="btn btn-outline-secondary">Ver orden</a>
+            </div>
+        </article>
+    </div>
+</section>
+</div>
+<script th:inline="javascript">
+document.querySelectorAll('.order-tabs button').forEach(function(button){button.addEventListener('click',function(){document.querySelectorAll('.order-tabs button').forEach(function(b){b.classList.remove('active')});button.classList.add('active');var f=button.dataset.filter;document.querySelectorAll('.order-list-card').forEach(function(card){card.style.display=(f==='all'||card.dataset.filter===f||card.dataset.filter==='all')?'flex':'none'})})});
+</script>
 </body>
 </html>

@@ -10,6 +10,7 @@ import com.agroalert.sie.modelo.TipoEquipo;
 import com.agroalert.sie.seguridad.AuthInterceptor;
 import com.agroalert.sie.seguridad.SesionUsuario;
 import com.agroalert.sie.servicio.EquipoService;
+import com.agroalert.sie.servicio.IndicadorService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +40,9 @@ class EquipoControllerTest {
 
     @MockitoBean
     private EquipoService equipoService;
+
+    @MockitoBean
+    private IndicadorService indicadorService;
 
     @Test
     @DisplayName("GET /equipos denegado para Técnico (403 Forbidden)")

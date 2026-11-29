@@ -1,0 +1,1 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><title>Alertas</title></head><body><h1>Alertas</h1><h2>Órdenes vencidas</h2><ul><li th:each="o:${ordenesVencidas}" th:text="${o.codigo}"></li></ul><h2>Planes próximos</h2><ul><li th:each="p:${planesProximos}" th:text="${p.descripcion}"></li></ul></body></html>

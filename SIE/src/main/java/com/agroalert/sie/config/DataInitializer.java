@@ -31,6 +31,7 @@ public class DataInitializer implements CommandLineRunner {
     private final OrdenTrabajoRepository ordenTrabajoRepository;
     private final OrdenRepuestoRepository ordenRepuestoRepository;
     private final HistorialEstadoOrdenRepository historialRepository;
+    private final PlanPreventivoRepository planPreventivoRepository;
     private final PasswordEncoder passwordEncoder;
 
     public DataInitializer(UsuarioRepository usuarioRepository,
@@ -39,6 +40,7 @@ public class DataInitializer implements CommandLineRunner {
                            OrdenTrabajoRepository ordenTrabajoRepository,
                            OrdenRepuestoRepository ordenRepuestoRepository,
                            HistorialEstadoOrdenRepository historialRepository,
+                           PlanPreventivoRepository planPreventivoRepository,
                            PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
         this.equipoRepository = equipoRepository;
@@ -46,6 +48,7 @@ public class DataInitializer implements CommandLineRunner {
         this.ordenTrabajoRepository = ordenTrabajoRepository;
         this.ordenRepuestoRepository = ordenRepuestoRepository;
         this.historialRepository = historialRepository;
+        this.planPreventivoRepository = planPreventivoRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -55,6 +58,7 @@ public class DataInitializer implements CommandLineRunner {
         inicializarEquipos();
         inicializarRepuestos();
         inicializarOrdenesTrabajo();
+        inicializarPlanesPreventivos();
     }
 
     private void inicializarUsuarios() {
@@ -216,6 +220,25 @@ public class DataInitializer implements CommandLineRunner {
             repuestoRepository.saveAll(repuestos);
             log.info("35 Repuestos mineros de demostración creados exitosamente.");
         }
+    }
+
+    private void inicializarPlanesPreventivos() {
+        if (planPreventivoRepository.count() != 0) return;
+        Map<String, Equipo> equipos = equipoRepository.findAll().stream()
+                .collect(Collectors.toMap(Equipo::getCodigo, Function.identity()));
+        LocalDate hoy = LocalDate.now();
+        List<PlanPreventivo> planes = List.of(
+                new PlanPreventivo(equipos.get("CAM-001"), "Cambio de aceite y filtros", TipoRegla.POR_DIAS, 30, Prioridad.ALTA, hoy, null, true),
+                new PlanPreventivo(equipos.get("CAM-003"), "Inspección de frenos", TipoRegla.POR_DIAS, 15, Prioridad.MEDIA, hoy.minusDays(1), null, true),
+                new PlanPreventivo(equipos.get("PAL-003"), "Servicio mayor de transmisión", TipoRegla.POR_HORAS, 500, Prioridad.ALTA, null, new BigDecimal("11200"), true),
+                new PlanPreventivo(equipos.get("CHA-001"), "Revisión de manto y cóncavo", TipoRegla.POR_HORAS, 1000, Prioridad.ALTA, null, new BigDecimal("28450"), true),
+                new PlanPreventivo(equipos.get("MOL-002"), "Lubricación de piñones", TipoRegla.POR_DIAS, 7, Prioridad.MEDIA, hoy.plusDays(3), null, true),
+                new PlanPreventivo(equipos.get("BOM-001"), "Cambio de sello mecánico", TipoRegla.POR_HORAS, 250, Prioridad.ALTA, null, new BigDecimal("8820"), true),
+                new PlanPreventivo(equipos.get("CAM-005"), "Rotación de neumáticos", TipoRegla.POR_DIAS, 45, Prioridad.BAJA, hoy.plusDays(8), null, true),
+                new PlanPreventivo(equipos.get("BOM-004"), "Calibración de válvulas", TipoRegla.POR_HORAS, 300, Prioridad.MEDIA, null, new BigDecimal("13500"), true)
+        );
+        planPreventivoRepository.saveAll(planes);
+        log.info("8 planes preventivos de demostración creados.");
     }
 
     private void inicializarOrdenesTrabajo() {

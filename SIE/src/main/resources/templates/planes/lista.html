@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Planes preventivos')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::contenido})}">
+<section th:fragment="contenido">
+    <div class="page-header"><div><h1>Planes preventivos</h1><p>Reglas que generan órdenes automáticamente</p></div><div class="header-actions"><form th:action="@{/planes/revisar-ahora}" method="post"><button class="btn btn-copper" type="submit">Ejecutar revisión ahora</button></form><a th:href="@{/planes/nuevo}" class="btn btn-brand">Nuevo plan</a></div></div>
+
+    <div class="plan-alert-grid">
+        <div class="detail-card"><div class="alert-card-title"><h2>Preventivos vencidos</h2><span class="count-pill red" th:text="${#lists.size(ordenesVencidas)}"></span></div>
+            <div class="alert-list"><div th:each="o : ${ordenesVencidas}" class="alert-row"><div><strong th:text="${o.codigo}"></strong><small th:text="${o.equipo.codigo + ' · ' + o.descripcion}"></small></div><span class="delay-badge" th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(o.fechaProgramada,T(java.time.LocalDate).now()) + ' días'}"></span><a th:href="@{/ordenes/{id}(id=${o.id})}" class="btn btn-sm btn-outline-secondary">Ver</a></div><p th:if="${#lists.isEmpty(ordenesVencidas)}" class="empty-note">Sin órdenes vencidas</p></div>
+        </div>
+        <div class="detail-card"><div class="alert-card-title"><h2>Próximos a vencer (7 días)</h2><span class="count-pill amber" th:text="${#lists.size(planesProximos)}"></span></div>
+            <div class="alert-list"><div th:each="p : ${planesProximos}" class="alert-row"><div><strong th:text="${p.equipo.codigo}"></strong><small th:text="${p.tipoRegla.name() == 'POR_DIAS' ? #temporals.format(p.fechaProxima,'dd/MM/yyyy') : 'H-' + p.horasProximas}"></small></div><a th:href="@{/planes/{id}/editar(id=${p.id})}" class="btn btn-sm btn-outline-secondary">Ver plan</a></div><p th:if="${#lists.isEmpty(planesProximos)}" class="empty-note">Sin próximos vencimientos</p></div>
+        </div>
+    </div>
+
+    <div class="detail-card"><h2 class="card-title-custom">Planes registrados</h2><div class="table-responsive"><table class="table module-table mb-0"><thead><tr><th>EQUIPO</th><th>DESCRIPCIÓN</th><th>REGLA</th><th>PRIORIDAD</th><th>PRÓXIMO VENCIMIENTO</th><th>ESTADO</th><th>ACCIONES</th></tr></thead><tbody>
+        <tr th:each="p : ${planes}"><td th:text="${p.equipo.codigo}"></td><td th:text="${p.descripcion}"></td><td th:text="${p.tipoRegla.name() == 'POR_DIAS' ? 'Cada ' + p.frecuencia + ' días' : 'Cada ' + p.frecuencia + ' horas'}"></td><td><span th:text="${p.prioridad}" th:class="'badge-pill badge-' + ${p.prioridad.name()}"></span></td><td th:text="${p.tipoRegla.name() == 'POR_DIAS' ? #temporals.format(p.fechaProxima,'dd/MM/yyyy') : 'H-' + p.horasProximas}"></td><td><span th:class="${p.activo ? 'status-active' : 'status-inactive'}" th:text="${p.activo ? 'Activo' : 'Inactivo'}"></span></td><td><div class="table-actions"><a th:href="@{/planes/{id}/editar(id=${p.id})}" class="btn btn-sm btn-outline-secondary">Editar</a><form th:action="${p.activo ? '/planes/' + p.id + '/desactivar' : '/planes/' + p.id + '/activar'}" method="post"><button class="btn btn-sm" th:classappend="${p.activo ? 'btn-outline-danger' : 'btn-outline-success'}" type="submit" th:text="${p.activo ? 'Desactivar' : 'Activar'}"></button></form></div></td></tr>
+    </tbody></table></div></div>
+
+    <div class="detail-card plan-form-card"><h2 class="card-title-custom" th:text="${planForm.id != null ? 'Editar plan' : 'Nuevo plan'}">Nuevo plan</h2>
+        <form th:action="${planForm.id != null ? '/planes/' + planForm.id + '/editar' : '/planes/nuevo'}" th:object="${planForm}" method="post">
+            <div class="plan-form-grid"><div><label class="form-label">Equipo</label><select class="form-select" th:field="*{equipoId}"><option value="">Seleccionar equipo</option><option th:each="e : ${equipos}" th:value="${e.id}" th:text="${e.codigo + ' · ' + e.nombre}"></option></select></div><div><label class="form-label">Descripción</label><input class="form-control" th:field="*{descripcion}"></div><div><label class="form-label">Prioridad</label><select class="form-select" th:field="*{prioridad}"><option th:each="pr : ${prioridades}" th:value="${pr}" th:text="${pr}"></option></select></div></div>
+            <div class="rule-fields"><fieldset><legend class="form-label">Tipo de regla</legend><div class="rule-radios"><label><input type="radio" th:field="*{tipoRegla}" value="POR_DIAS" checked> Por días</label><label><input type="radio" th:field="*{tipoRegla}" value="POR_HORAS"> Por horas de uso</label></div></fieldset><div><label class="form-label">Frecuencia</label><input class="form-control" type="number" min="1" th:field="*{frecuencia}"></div><div id="campo-fecha"><label class="form-label">Primer vencimiento</label><input class="form-control" type="date" th:field="*{fechaProxima}"></div><div id="campo-horas" style="display:none"><label class="form-label">Primer vencimiento</label><input class="form-control" type="number" step="0.01" th:field="*{horasProximas}" placeholder="H-XXXX"></div></div>
+            <div class="execution-actions"><a th:href="@{/planes}" class="btn btn-outline-secondary">Cancelar</a><button class="btn btn-brand" type="submit">Guardar plan</button></div>
+        </form>
+    </div>
+</section>
+</div>
+<script>
+function actualizarRegla(){var h=document.querySelector('input[name="tipoRegla"]:checked');var horas=h&&h.value==='POR_HORAS';document.getElementById('campo-fecha').style.display=horas?'none':'block';document.getElementById('campo-horas').style.display=horas?'block':'none'}document.querySelectorAll('input[name="tipoRegla"]').forEach(function(r){r.addEventListener('change',actualizarRegla)});actualizarRegla();
+</script>
+</body>
+</html>

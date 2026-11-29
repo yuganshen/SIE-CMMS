@@ -21,6 +21,9 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Controller
@@ -96,6 +99,7 @@ public class OrdenTrabajoController {
 
         model.addAttribute("orden", orden);
         model.addAttribute("esVencida", ordenTrabajoService.esVencida(orden));
+        model.addAttribute("diasVencida", diasVencida(orden));
         model.addAttribute("repuestos", ordenTrabajoService.obtenerRepuestosDeOrden(id));
         model.addAttribute("historial", ordenTrabajoService.obtenerHistorial(id));
         model.addAttribute("tecnicos", usuarioRepository.findByRolAndActivoTrue(Rol.TECNICO));
@@ -163,6 +167,17 @@ public class OrdenTrabajoController {
         Usuario usuario = obtenerUsuarioEnSesion(session);
         List<OrdenTrabajo> ordenes = ordenTrabajoService.listarMisOrdenes(usuario.getId(), usuario);
         model.addAttribute("ordenes", ordenes);
+        model.addAttribute("porIniciar", ordenes.stream().filter(o -> o.getEstado() == EstadoOrden.APROBADA).count());
+        model.addAttribute("enEjercicio", ordenes.stream().filter(o -> o.getEstado() == EstadoOrden.EN_EJECUCION).count());
+        model.addAttribute("vencidas", ordenes.stream().filter(ordenTrabajoService::esVencida).count());
+        model.addAttribute("finalizadasMes", ordenes.stream().filter(o ->
+                (o.getEstado() == EstadoOrden.EJECUTADA || o.getEstado() == EstadoOrden.CERRADA)
+                        && o.getFechaCreacion() != null
+                        && o.getFechaCreacion().getYear() == LocalDate.now().getYear()
+                        && o.getFechaCreacion().getMonthValue() == LocalDate.now().getMonthValue()).count());
+        model.addAttribute("pendientes", ordenes.stream().filter(o -> o.getEstado() == EstadoOrden.APROBADA || o.getEstado() == EstadoOrden.EN_EJECUCION).count());
+        model.addAttribute("finalizadas", ordenes.stream().filter(o -> o.getEstado() == EstadoOrden.EJECUTADA || o.getEstado() == EstadoOrden.CERRADA).count());
+        model.addAttribute("hoy", LocalDate.now());
         return "ordenes/mis-ordenes";
     }
 
@@ -173,10 +188,21 @@ public class OrdenTrabajoController {
         OrdenTrabajo orden = ordenTrabajoService.obtenerPorId(id, usuario);
 
         model.addAttribute("orden", orden);
+        model.addAttribute("esVencida", ordenTrabajoService.esVencida(orden));
+        model.addAttribute("diasVencida", diasVencida(orden));
         model.addAttribute("repuestos", ordenTrabajoService.obtenerRepuestosDeOrden(id));
         model.addAttribute("repuestosCatalogo", repuestoService.listarActivos(null));
         model.addAttribute("agregarRepuestoForm", new AgregarRepuestoForm());
         model.addAttribute("finalizarOrdenForm", new FinalizarOrdenForm());
+        List<OrdenRepuesto> repuestosOrden = ordenTrabajoService.obtenerRepuestosDeOrden(id);
+        model.addAttribute("costoRepuestos", repuestosOrden.stream()
+                .map(OrdenRepuesto::getSubtotal).filter(java.util.Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
+        model.addAttribute("costoManoObra", costoManoObra(orden));
+        model.addAttribute("costoTotal", costoManoObra(orden).add(repuestosOrden.stream()
+                .map(OrdenRepuesto::getSubtotal).filter(java.util.Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)));
+        model.addAttribute("ahora", java.time.LocalDateTime.now());
         return "ordenes/ejecutar";
     }
 
@@ -290,6 +316,17 @@ public class OrdenTrabajoController {
             redirectAttributes.addFlashAttribute("mensajeError", ex.getMessage());
         }
         return "redirect:/ordenes/" + id;
+    }
+
+    private long diasVencida(OrdenTrabajo orden) {
+        if (orden == null || orden.getFechaProgramada() == null || !ordenTrabajoService.esVencida(orden)) return 0;
+        return ChronoUnit.DAYS.between(orden.getFechaProgramada(), LocalDate.now());
+    }
+
+    private BigDecimal costoManoObra(OrdenTrabajo orden) {
+        if (orden.getHorasTrabajadas() == null) return BigDecimal.ZERO;
+        BigDecimal tarifa = orden.getTarifaHora() != null ? orden.getTarifaHora() : BigDecimal.ZERO;
+        return orden.getHorasTrabajadas().multiply(tarifa);
     }
 
     private Usuario obtenerUsuarioEnSesion(HttpSession session) {

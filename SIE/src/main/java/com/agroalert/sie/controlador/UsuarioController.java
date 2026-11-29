@@ -27,18 +27,29 @@ public class UsuarioController {
     }
 
     @GetMapping
-    public String listarUsuarios(Model model) {
+    public String listarUsuarios(@RequestParam(required = false) Long editar,
+                                 HttpSession session,
+                                 Model model) {
         model.addAttribute("usuarios", usuarioService.listarTodos());
+        model.addAttribute("roles", Rol.values());
+        SesionUsuario sesion = (SesionUsuario) session.getAttribute(SesionUsuario.SESSION_KEY);
+        model.addAttribute("idUsuarioSesion", sesion != null ? sesion.id() : null);
+        if (!model.containsAttribute("usuarioForm")) {
+            model.addAttribute("usuarioForm", editar != null
+                    ? UsuarioForm.fromEntity(usuarioService.obtenerPorId(editar))
+                    : new UsuarioForm());
+        }
+        model.addAttribute("modoEdicion", editar != null);
         return "usuarios/lista";
     }
 
     @GetMapping("/nuevo")
     public String mostrarFormularioNuevo(Model model) {
-        if (!model.containsAttribute("usuarioForm")) {
-            model.addAttribute("usuarioForm", new UsuarioForm());
-        }
+        model.addAttribute("usuarioForm", new UsuarioForm());
         model.addAttribute("roles", Rol.values());
-        return "usuarios/form";
+        model.addAttribute("usuarios", usuarioService.listarTodos());
+        model.addAttribute("modoEdicion", false);
+        return "usuarios/lista";
     }
 
     @PostMapping("/nuevo")
@@ -57,16 +68,15 @@ public class UsuarioController {
         } catch (ReglaNegocioException ex) {
             model.addAttribute("error", ex.getMessage());
             model.addAttribute("roles", Rol.values());
-            return "usuarios/form";
+            model.addAttribute("usuarios", usuarioService.listarTodos());
+            model.addAttribute("modoEdicion", false);
+            return "usuarios/lista";
         }
     }
 
     @GetMapping("/{id}/editar")
     public String mostrarFormularioEditar(@PathVariable Long id, Model model) {
-        Usuario usuario = usuarioService.obtenerPorId(id);
-        model.addAttribute("usuarioForm", UsuarioForm.fromEntity(usuario));
-        model.addAttribute("roles", Rol.values());
-        return "usuarios/form";
+        return listarUsuarios(id, null, model);
     }
 
     @PostMapping("/{id}/editar")
@@ -86,8 +96,18 @@ public class UsuarioController {
         } catch (ReglaNegocioException ex) {
             model.addAttribute("error", ex.getMessage());
             model.addAttribute("roles", Rol.values());
-            return "usuarios/form";
+            model.addAttribute("usuarios", usuarioService.listarTodos());
+            model.addAttribute("modoEdicion", true);
+            return "usuarios/lista";
         }
+    }
+
+    @PostMapping("/{id}/activar")
+    public String activarUsuario(@PathVariable Long id,
+                                 RedirectAttributes redirectAttributes) {
+        usuarioService.activar(id);
+        redirectAttributes.addFlashAttribute("mensajeExito", "Usuario activado exitosamente.");
+        return "redirect:/usuarios";
     }
 
     @PostMapping("/{id}/desactivar")

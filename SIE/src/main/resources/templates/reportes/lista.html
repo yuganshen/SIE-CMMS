@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reportes')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::reportesContent})}">
+<section th:fragment="reportesContent">
+    <div class="page-header">
+        <div><h1>Reportes de mantenimiento</h1><p>Análisis detallado de disponibilidad, confiabilidad y costos por equipo</p></div>
+        <a class="btn btn-brand" th:href="@{/reportes/exportar.csv(fechaDesde=${filtro.fechaDesde},fechaHasta=${filtro.fechaHasta},equipoId=${filtro.equipoId},tipo=${filtro.tipo})}"><i class="bi bi-download me-1"></i>Exportar CSV</a>
+    </div>
+
+    <div class="filter-card mb-3">
+        <form th:action="@{/reportes}" th:object="${filtro}" method="get" class="row g-2 align-items-end">
+            <div class="col-md"><label class="form-label small">Desde</label><input type="date" class="form-control" th:field="*{fechaDesde}"></div>
+            <div class="col-md"><label class="form-label small">Hasta</label><input type="date" class="form-control" th:field="*{fechaHasta}"></div>
+            <div class="col-md"><label class="form-label small">Equipo</label><select class="form-select" th:field="*{equipoId}"><option value="">Todos los equipos</option><option th:each="e:${equipos}" th:value="${e.id}" th:text="${e.codigo + ' · ' + e.nombre}"></option></select></div>
+            <div class="col-md"><label class="form-label small">Tipo de mantenimiento</label><select class="form-select" th:field="*{tipo}"><option value="">Todos</option><option th:each="t:${tipos}" th:value="${t}" th:text="${t}"></option></select></div>
+            <div class="col-auto"><button class="btn btn-brand" type="submit">Generar reporte</button></div>
+        </form>
+    </div>
+
+    <div class="indicator-grid mb-3">
+        <div class="kpi-card"><div class="kpi-label">Total órdenes cerradas</div><div class="kpi-value" th:text="${totalOrdenesCerradas}">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Disponibilidad global</div><div class="kpi-value"><span th:text="${#numbers.formatDecimal(disponibilidadGlobal,1,'COMMA',2,'POINT')}">0,00</span><span class="kpi-unit">%</span></div></div>
+        <div class="kpi-card"><div class="kpi-label">MTTR promedio</div><div class="kpi-value"><span th:text="${mttrPromedio != null ? #numbers.formatDecimal(mttrPromedio,1,'COMMA',2,'POINT') : '—'}">—</span><span class="kpi-unit">h</span></div></div>
+        <div class="kpi-card"><div class="kpi-label">Costo total acumulado</div><div class="kpi-value" th:text="'US$ ' + ${#numbers.formatDecimal(costoTotalPeriodo,1,'COMMA',2,'POINT')}">US$ 0,00</div></div>
+    </div>
+
+    <div class="table-card overflow-auto">
+        <table class="table module-table align-middle mb-0">
+            <thead><tr><th>EQUIPO</th><th>HORAS PERÍODO</th><th>HORAS PARADA</th><th>FALLAS CORRECTIVAS</th><th>DISPONIBILIDAD (%)</th><th>MTBF (h)</th><th>MTTR (h)</th><th>COSTO ACUMULADO</th></tr></thead>
+            <tbody>
+            <tr th:each="d:${indicadores}">
+                <td><strong th:text="${d.codigoEquipo}"></strong><br><small class="text-secondary" th:text="${d.nombreEquipo}"></small></td>
+                <td th:text="${#numbers.formatDecimal(d.horasPeriodo,1,'COMMA',2,'POINT')}"></td>
+                <td th:text="${#numbers.formatDecimal(d.horasParada,1,'COMMA',2,'POINT')}"></td>
+                <td th:text="${d.cantidadCorrectivas}"></td>
+                <td><span th:class="${d.disponibilidadPorcentaje != null and d.disponibilidadPorcentaje.compareTo(T(java.math.BigDecimal).valueOf(95)) >= 0 ? 'text-success fw-bold' : (d.disponibilidadPorcentaje != null and d.disponibilidadPorcentaje.compareTo(T(java.math.BigDecimal).valueOf(90)) >= 0 ? 'text-warning fw-bold' : 'text-danger fw-bold')}" th:text="${d.disponibilidadPorcentaje != null ? #numbers.formatDecimal(d.disponibilidadPorcentaje,1,'COMMA',2,'POINT') : '—'}"></span></td>
+                <td th:text="${d.mtbf != null ? #numbers.formatDecimal(d.mtbf,1,'COMMA',2,'POINT') : 'Sin fallas'}"></td>
+                <td th:text="${d.mttr != null ? #numbers.formatDecimal(d.mttr,1,'COMMA',2,'POINT') : '—'}"></td>
+                <td th:text="${d.costoAcumulado != null ? 'US$ ' + #numbers.formatDecimal(d.costoAcumulado,1,'COMMA',2,'POINT') : 'US$ 0,00'}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(indicadores)}"><td colspan="8" class="text-center text-secondary py-4">No hay indicadores para los filtros seleccionados.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</div>
+</body>
+</html>
+

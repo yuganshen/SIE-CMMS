@@ -318,11 +318,11 @@ public class OrdenTrabajoService {
             OrdenRepuesto linea = existente.get();
             BigDecimal nuevaCantidad = linea.getCantidad().add(cantidad);
             linea.setCantidad(nuevaCantidad);
-            linea.setSubtotal(nuevaCantidad.multiply(linea.getCostoUnitario()));
+            linea.setSubtotal(nuevaCantidad.multiply(linea.getCostoUnitario()).setScale(2, java.math.RoundingMode.HALF_UP));
             return ordenRepuestoRepository.save(linea);
         } else {
             BigDecimal costoUnitario = repuesto.getCostoUnitario();
-            BigDecimal subtotal = cantidad.multiply(costoUnitario);
+            BigDecimal subtotal = cantidad.multiply(costoUnitario).setScale(2, java.math.RoundingMode.HALF_UP);
             OrdenRepuesto nuevaLinea = new OrdenRepuesto(orden, repuesto, cantidad, costoUnitario, subtotal);
             return ordenRepuestoRepository.save(nuevaLinea);
         }
@@ -418,14 +418,15 @@ public class OrdenTrabajoService {
         List<OrdenRepuesto> repuestosUsados = ordenRepuestoRepository.findByOrdenId(orden.getId());
         BigDecimal costoRepuestos = repuestosUsados.stream()
                 .map(OrdenRepuesto::getSubtotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(2, java.math.RoundingMode.HALF_UP);
 
         BigDecimal tarifa = orden.getTarifaHora() != null ? orden.getTarifaHora() : this.tarifaHoraConfig;
         orden.setTarifaHora(tarifa);
 
         BigDecimal horas = orden.getHorasTrabajadas() != null ? orden.getHorasTrabajadas() : BigDecimal.ZERO;
-        BigDecimal costoManoObra = horas.multiply(tarifa);
-        BigDecimal costoTotal = costoRepuestos.add(costoManoObra);
+        BigDecimal costoManoObra = horas.multiply(tarifa).setScale(2, java.math.RoundingMode.HALF_UP);
+        BigDecimal costoTotal = costoRepuestos.add(costoManoObra).setScale(2, java.math.RoundingMode.HALF_UP);
 
         EstadoOrden estadoAnterior = orden.getEstado();
         orden.setCostoRepuestos(costoRepuestos);

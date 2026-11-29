@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}" ></head>
+<body class="error-page">
+<div class="error-card"><div class="error-code text-danger">Error</div><h1>Ocurrió un problema</h1><p>No fue posible completar la solicitud. Puede regresar al inicio e intentarlo nuevamente.</p><a th:href="@{/}" class="btn btn-brand">Volver al inicio</a></div>
+</body>
+</html>

@@ -1,30 +1,43 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Gestión de Usuarios - SIE CMMS</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Usuarios')}"></head>
 <body>
-    <h1>Usuarios</h1>
-    <div th:if="${mensajeExito}" th:text="${mensajeExito}"></div>
-    <div th:if="${mensajeError}" th:text="${mensajeError}"></div>
-    <table>
-        <thead>
-            <tr>
-                <th>Username</th>
-                <th>Nombre</th>
-                <th>Rol</th>
-                <th>Estado</th>
+<div th:replace="~{fragments/layout :: layout(~{::usuariosContent})}">
+<section th:fragment="usuariosContent">
+    <div class="page-header"><div><h1>Gestión de usuarios</h1><p>Administración de cuentas y roles de acceso</p></div><a class="btn btn-brand" href="#formulario-usuario"><i class="bi bi-plus-lg me-1"></i>Nuevo usuario</a></div>
+
+    <div class="table-card mb-3 overflow-auto">
+        <table class="table module-table align-middle mb-0">
+            <thead><tr><th>USUARIO</th><th>NOMBRE COMPLETO</th><th>ROL</th><th>FECHA CREACIÓN</th><th>ESTADO</th><th>ACCIONES</th></tr></thead>
+            <tbody>
+            <tr th:each="u:${usuarios}">
+                <td class="fw-semibold" th:text="${u.username}"></td><td th:text="${u.nombreCompleto}"></td>
+                <td><span class="badge-pill" th:classappend="'badge-' + ${u.rol}" th:text="${u.rol}"></span></td>
+                <td th:text="${u.fechaCreacion != null ? #temporals.format(u.fechaCreacion,'dd/MM/yyyy') : '—'}"></td>
+                <td><span th:class="${u.activo ? 'status-active' : 'status-inactive'}" th:text="${u.activo ? 'Activo' : 'Inactivo'}"></span></td>
+                <td><div class="table-actions"><a class="btn btn-sm btn-outline-secondary" th:href="@{/usuarios/{id}/editar(id=${u.id})}">Editar</a>
+                    <form th:if="${u.activo and u.username != 'sistema' and u.id != idUsuarioSesion}" th:action="@{/usuarios/{id}/desactivar(id=${u.id})}" method="post"><button class="btn btn-sm btn-outline-danger" type="submit">Desactivar</button></form>
+                    <form th:if="${!u.activo}" th:action="@{/usuarios/{id}/activar(id=${u.id})}" method="post"><button class="btn btn-sm btn-outline-success" type="submit">Activar</button></form>
+                </div></td>
             </tr>
-        </thead>
-        <tbody>
-            <tr th:each="u : ${usuarios}">
-                <td th:text="${u.username}"></td>
-                <td th:text="${u.nombreCompleto}"></td>
-                <td th:text="${u.rol}"></td>
-                <td th:text="${u.activo ? 'Activo' : 'Inactivo'}"></td>
-            </tr>
-        </tbody>
-    </table>
+            <tr th:if="${#lists.isEmpty(usuarios)}"><td colspan="6" class="text-center text-secondary py-4">No hay usuarios registrados.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="formulario-usuario" class="form-card">
+        <h2 class="card-title-custom" th:text="${modoEdicion} ? 'Editar usuario' : 'Nuevo usuario'">Nuevo usuario</h2>
+        <form th:object="${usuarioForm}" th:action="${modoEdicion} ? @{/usuarios/{id}/editar(id=${usuarioForm.id})} : @{/usuarios/nuevo}" method="post">
+            <div class="row g-3">
+                <div class="col-md-3"><label class="form-label small">Usuario</label><input class="form-control" th:field="*{username}"><div class="text-danger small" th:errors="*{username}"></div></div>
+                <div class="col-md-3"><label class="form-label small">Nombre completo</label><input class="form-control" th:field="*{nombreCompleto}"><div class="text-danger small" th:errors="*{nombreCompleto}"></div></div>
+                <div class="col-md-3"><label class="form-label small">Rol</label><select class="form-select" th:field="*{rol}"><option th:each="r:${roles}" th:value="${r}" th:text="${r}"></option></select><div class="text-danger small" th:errors="*{rol}"></div></div>
+                <div class="col-md-3"><label class="form-label small">Contraseña</label><input type="password" class="form-control" th:field="*{password}" autocomplete="new-password"><small th:if="${modoEdicion}" class="text-secondary">Dejar en blanco para mantener la contraseña actual</small><div class="text-danger small" th:errors="*{password}"></div></div>
+                <div class="col-12 d-flex justify-content-end gap-2"><a class="btn btn-light border" th:href="@{/usuarios}">Cancelar</a><button class="btn btn-brand" type="submit">Guardar</button></div>
+            </div>
+        </form>
+    </div>
+</section>
+</div>
 </body>
 </html>

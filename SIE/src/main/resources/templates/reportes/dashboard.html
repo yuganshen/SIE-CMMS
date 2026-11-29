@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}" ></head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::dashboardContent})}">
+    <section th:fragment="dashboardContent">
+        <div class="page-header">
+            <div><h1>Dashboard de mantenimiento</h1><p>Indicadores calculados con las órdenes cerradas del período</p></div>
+            <form class="d-flex align-items-center gap-2" th:action="@{/dashboard}" method="get">
+                <input class="form-control form-control-sm" type="month" name="periodo" th:value="${periodo}" aria-label="Período">
+                <select class="form-select form-select-sm" name="tipo" aria-label="Tipo de mantenimiento">
+                    <option value="">Todos los tipos</option>
+                    <option th:each="tipo:${tipos}" th:value="${tipo}" th:text="${tipo}" th:selected="${tipo.name() == filtroTipo}"></option>
+                </select>
+                <a class="btn btn-sm btn-light border text-nowrap" th:href="@{/reportes/exportar.csv(periodo=${periodo},tipo=${filtroTipo})}"><i class="bi bi-download me-1"></i>Exportar CSV</a>
+            </form>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Disponibilidad promedio</div><div><span class="kpi-value" th:text="${#numbers.formatDecimal(disponibilidadPromedio,1,2)}">95.00</span><span class="kpi-unit">%</span></div><div class="kpi-foot">Meta: 95 %</div></div></div>
+            <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">MTBF promedio</div><div><span class="kpi-value" th:text="${mtbfPromedio != null ? #numbers.formatDecimal(mtbfPromedio,1,2) : '—'}">—</span><span class="kpi-unit">h</span></div><div class="kpi-foot">Tiempo medio entre fallas</div></div></div>
+            <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">MTTR promedio</div><div><span class="kpi-value" th:text="${mttrPromedio != null ? #numbers.formatDecimal(mttrPromedio,1,2) : '—'}">—</span><span class="kpi-unit">h</span></div><div class="kpi-foot">Tiempo medio de reparación</div></div></div>
+            <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Costo de mantenimiento</div><div><span class="kpi-unit">US$</span> <span class="kpi-value" th:text="${#numbers.formatDecimal(costoTotal,1,'COMMA',2,'POINT')}">0.00</span></div><div class="kpi-foot">Repuestos y mano de obra</div></div></div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-lg-6"><div class="dashboard-card"><h2 class="card-title-custom">Órdenes por estado</h2>
+                <div th:with="max=${maxEstados != null and maxEstados > 0 ? maxEstados : 1}">
+                    <div class="estado-row" th:each="estado:${estados}">
+                        <label th:switch="${estado.name()}"><span th:case="CREADA">Creada</span><span th:case="APROBADA">Aprobada</span><span th:case="EN_EJECUCION">En ejecución</span><span th:case="EJECUTADA">Ejecutada</span><span th:case="CERRADA">Cerrada</span><span th:case="RECHAZADA">Rechazada</span></label>
+                        <div class="bar-track"><div class="bar-fill" th:classappend="' estado-' + ${estado.name()}" th:style="'width:' + (${dashboard.conteoPorEstado[estado] == null ? 0 : dashboard.conteoPorEstado[estado]} * 100 / ${max}) + '%'"></div></div>
+                        <div class="bar-count" th:text="${dashboard.conteoPorEstado[estado]}">0</div>
+                    </div>
+                </div>
+            </div></div>
+            <div class="col-lg-6"><div class="dashboard-card"><h2 class="card-title-custom">Equipos con más fallas (correctivas)</h2>
+                <div th:with="maxFallas=${maxFallas != null and maxFallas > 0 ? maxFallas : 1}">
+                    <div class="failure-row" th:each="equipo:${dashboard.equiposMasFallas}">
+                        <label th:text="${equipo.codigoEquipo + ' · ' + equipo.nombreEquipo}">Equipo</label>
+                        <div class="bar-track"><div class="bar-fill copper" th:style="'width:' + (${equipo.cantidadCorrectivas} * 100 / ${maxFallas}) + '%'"></div></div>
+                        <div class="bar-count" th:text="${equipo.cantidadCorrectivas}">0</div>
+                    </div>
+                    <p th:if="${#lists.isEmpty(dashboard.equiposMasFallas)}" class="text-secondary small mb-0">Sin fallas correctivas registradas</p>
+                </div>
+            </div></div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-lg-6"><div class="dashboard-card"><h2 class="card-title-custom">Costo de mantenimiento por mes (US$ miles)</h2><div class="chart-wrap"><canvas id="costosChart"></canvas></div></div></div>
+            <div class="col-lg-6"><div class="dashboard-card"><h2 class="card-title-custom">Órdenes vencidas</h2>
+                <div class="table-responsive"><table class="table table-vencidas align-middle"><thead><tr><th>CÓDIGO</th><th>EQUIPO</th><th>TIPO</th><th>PROGRAMADA</th><th>ATRASO</th></tr></thead><tbody>
+                    <tr th:each="orden:${dashboard.ordenesVencidas}"><td th:text="${orden.codigo}">OT-000</td><td th:text="${orden.equipo.codigo}">CAM-014</td><td th:text="${orden.tipo}">PREVENTIVO</td><td th:text="${#temporals.format(orden.fechaProgramada,'dd/MM/yyyy')}">01/01/2026</td><td class="delay-badge" th:text="${atrasos[orden.id] + ' días'}">12 días</td></tr>
+                    <tr th:if="${#lists.isEmpty(dashboard.ordenesVencidas)}"><td colspan="5" class="text-center text-secondary py-4">No hay órdenes vencidas</td></tr>
+                </tbody></table></div>
+                <a th:href="@{/ordenes}" class="btn btn-light border btn-sm w-100">Ver todas las órdenes</a>
+            </div></div>
+        </div>
+    </section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+const costoLabels = /*[[${costosLabels}]]*/ [];
+const costoValores = /*[[${costosValores}]]*/ [];
+const etiquetasValor={id:'etiquetasValor',afterDatasetsDraw(chart){const ctx=chart.ctx;ctx.save();ctx.font='11px Inter';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#4B5563';chart.getDatasetMeta(0).data.forEach((barra,i)=>{ctx.fillText(costoValores[i].toFixed(2),barra.x,barra.y-6)}) ;ctx.restore()}};
+new Chart(document.getElementById('costosChart'), {type:'bar',plugins:[etiquetasValor],data:{labels:costoLabels,datasets:[{data:costoValores,backgroundColor:costoValores.map((v,i)=>i===costoValores.length-1?'#C8742F':'#0F5C4D'),borderRadius:5,maxBarThickness:44}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'$ '+Number(c.raw).toFixed(2)+' mil'}}},scales:{y:{beginAtZero:true,grid:{color:'#EDF0F1'},ticks:{font:{family:'Inter'},callback:v=>'$'+v}},x:{grid:{display:false},ticks:{font:{family:'Inter',size:11}}}}}});
+</script>
+</body>
+</html>

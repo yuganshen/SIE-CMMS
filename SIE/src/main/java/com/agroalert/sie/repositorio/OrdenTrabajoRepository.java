@@ -38,6 +38,12 @@ public interface OrdenTrabajoRepository extends JpaRepository<OrdenTrabajo, Long
     @Query("SELECT o FROM OrdenTrabajo o WHERE o.estado NOT IN ('CERRADA', 'RECHAZADA') AND o.fechaProgramada < :hoy")
     List<OrdenTrabajo> findOrdenesVencidas(@Param("hoy") LocalDate hoy);
 
+    @Query("SELECT o FROM OrdenTrabajo o WHERE o.estado = com.agroalert.sie.modelo.EstadoOrden.CERRADA " +
+           "AND ((o.fechaCierre IS NOT NULL AND CAST(o.fechaCierre AS LocalDate) BETWEEN :fechaDesde AND :fechaHasta) " +
+           "OR (o.fechaCierre IS NULL AND o.fechaProgramada BETWEEN :fechaDesde AND :fechaHasta))")
+    List<OrdenTrabajo> findCerradasEnPeriodo(@Param("fechaDesde") LocalDate fechaDesde,
+                                              @Param("fechaHasta") LocalDate fechaHasta);
+
     @Query("SELECT o.codigo FROM OrdenTrabajo o WHERE o.codigo LIKE CONCAT('OT-', :anio, '-%') ORDER BY o.codigo DESC")
     List<String> findCodigosPorAnio(@Param("anio") String anio);
 

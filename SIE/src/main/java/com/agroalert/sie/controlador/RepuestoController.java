@@ -29,20 +29,24 @@ public class RepuestoController {
     @GetMapping
     public String listarRepuestos(@RequestParam(required = false) String busqueda,
                                   @RequestParam(required = false) String q,
+                                  @RequestParam(required = false) Long editar,
                                   Model model) {
         String filtro = (busqueda != null && !busqueda.isBlank()) ? busqueda : q;
-        List<Repuesto> repuestos = repuestoService.listarActivos(filtro);
-        model.addAttribute("repuestos", repuestos);
+        model.addAttribute("repuestos", repuestoService.listarActivos(filtro));
         model.addAttribute("busqueda", filtro);
+        model.addAttribute("unidades", List.of("UND", "JGO", "GLN", "MTR", "KG"));
+        if (!model.containsAttribute("repuestoForm")) {
+            model.addAttribute("repuestoForm", editar != null
+                    ? RepuestoForm.fromEntity(repuestoService.obtenerPorId(editar))
+                    : new RepuestoForm());
+        }
+        model.addAttribute("modoEdicion", editar != null);
         return "repuestos/lista";
     }
 
     @GetMapping("/nuevo")
     public String mostrarFormularioNuevo(Model model) {
-        if (!model.containsAttribute("repuestoForm")) {
-            model.addAttribute("repuestoForm", new RepuestoForm());
-        }
-        return "repuestos/form";
+        return listarRepuestos(null, null, null, model);
     }
 
     @PostMapping("/nuevo")
@@ -51,7 +55,10 @@ public class RepuestoController {
                                 Model model,
                                 RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
-            return "repuestos/form";
+            model.addAttribute("repuestos", repuestoService.listarActivos(null));
+            model.addAttribute("busqueda", null);
+            model.addAttribute("modoEdicion", false);
+            return "repuestos/lista";
         }
         try {
             repuestoService.crear(form);
@@ -59,15 +66,16 @@ public class RepuestoController {
             return "redirect:/repuestos";
         } catch (ReglaNegocioException ex) {
             model.addAttribute("error", ex.getMessage());
-            return "repuestos/form";
+            model.addAttribute("repuestos", repuestoService.listarActivos(null));
+            model.addAttribute("busqueda", null);
+            model.addAttribute("modoEdicion", false);
+            return "repuestos/lista";
         }
     }
 
     @GetMapping("/{id}/editar")
     public String mostrarFormularioEditar(@PathVariable Long id, Model model) {
-        Repuesto repuesto = repuestoService.obtenerPorId(id);
-        model.addAttribute("repuestoForm", RepuestoForm.fromEntity(repuesto));
-        return "repuestos/form";
+        return listarRepuestos(null, null, id, model);
     }
 
     @PostMapping("/{id}/editar")
@@ -77,7 +85,10 @@ public class RepuestoController {
                                  Model model,
                                  RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
-            return "repuestos/form";
+            model.addAttribute("repuestos", repuestoService.listarActivos(null));
+            model.addAttribute("busqueda", null);
+            model.addAttribute("modoEdicion", true);
+            return "repuestos/lista";
         }
         try {
             repuestoService.actualizar(id, form);
@@ -85,7 +96,10 @@ public class RepuestoController {
             return "redirect:/repuestos";
         } catch (ReglaNegocioException ex) {
             model.addAttribute("error", ex.getMessage());
-            return "repuestos/form";
+            model.addAttribute("repuestos", repuestoService.listarActivos(null));
+            model.addAttribute("busqueda", null);
+            model.addAttribute("modoEdicion", true);
+            return "repuestos/lista";
         }
     }
 

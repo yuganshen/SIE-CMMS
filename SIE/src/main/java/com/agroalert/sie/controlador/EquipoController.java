@@ -10,6 +10,7 @@ import com.agroalert.sie.modelo.Rol;
 import com.agroalert.sie.modelo.TipoEquipo;
 import com.agroalert.sie.seguridad.RolesPermitidos;
 import com.agroalert.sie.servicio.EquipoService;
+import com.agroalert.sie.servicio.IndicadorService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -26,23 +27,41 @@ import java.util.List;
 public class EquipoController {
 
     private final EquipoService equipoService;
+    private final IndicadorService indicadorService;
 
-    public EquipoController(EquipoService equipoService) {
+    public EquipoController(EquipoService equipoService, IndicadorService indicadorService) {
         this.equipoService = equipoService;
+        this.indicadorService = indicadorService;
     }
 
     @GetMapping
     public String listarEquipos(@RequestParam(required = false) TipoEquipo tipo,
                                 @RequestParam(required = false) String ubicacion,
+                                @RequestParam(required = false) String buscar,
                                 @RequestParam(required = false) Criticidad criticidad,
                                 @RequestParam(required = false) EstadoEquipo estado,
+                                @RequestParam(required = false) Long editarId,
                                 Model model) {
         List<Equipo> equipos = equipoService.listarEquipos(tipo, ubicacion, criticidad, estado);
+        if (buscar != null && !buscar.trim().isEmpty()) {
+            String texto = buscar.trim().toLowerCase();
+            equipos = equipos.stream()
+                    .filter(e -> e.getCodigo().toLowerCase().contains(texto)
+                            || e.getNombre().toLowerCase().contains(texto))
+                    .toList();
+        }
         model.addAttribute("equipos", equipos);
         model.addAttribute("filtroTipo", tipo);
         model.addAttribute("filtroUbicacion", ubicacion);
+        model.addAttribute("filtroBuscar", buscar);
         model.addAttribute("filtroCriticidad", criticidad);
         model.addAttribute("filtroEstado", estado);
+        if (!model.containsAttribute("equipoForm")) {
+            model.addAttribute("equipoForm", editarId != null
+                    ? EquipoForm.fromEntity(equipoService.obtenerPorId(editarId))
+                    : new EquipoForm());
+        }
+        model.addAttribute("modoEdicion", editarId != null);
         cargarEnums(model);
         return "equipos/lista";
     }
@@ -53,6 +72,8 @@ public class EquipoController {
         List<OrdenTrabajo> ordenes = equipoService.obtenerHistorialOrdenes(id);
         model.addAttribute("equipo", equipo);
         model.addAttribute("ordenes", ordenes);
+        indicadorService.calcularIndicadores(java.time.LocalDate.now().minusYears(1), java.time.LocalDate.now(), id)
+                .stream().findFirst().ifPresent(indicador -> model.addAttribute("indicador", indicador));
         return "equipos/detalle";
     }
 
@@ -72,7 +93,9 @@ public class EquipoController {
                               RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             cargarEnums(model);
-            return "equipos/form";
+            model.addAttribute("equipos", equipoService.listarEquipos(null, null, null, null));
+            model.addAttribute("modoEdicion", false);
+            return "equipos/lista";
         }
         try {
             equipoService.crear(form);
@@ -80,17 +103,16 @@ public class EquipoController {
             return "redirect:/equipos";
         } catch (ReglaNegocioException ex) {
             model.addAttribute("error", ex.getMessage());
+            model.addAttribute("equipos", equipoService.listarEquipos(null, null, null, null));
+            model.addAttribute("modoEdicion", false);
             cargarEnums(model);
-            return "equipos/form";
+            return "equipos/lista";
         }
     }
 
     @GetMapping("/{id}/editar")
     public String mostrarFormularioEditar(@PathVariable Long id, Model model) {
-        Equipo equipo = equipoService.obtenerPorId(id);
-        model.addAttribute("equipoForm", EquipoForm.fromEntity(equipo));
-        cargarEnums(model);
-        return "equipos/form";
+        return listarEquipos(null, null, null, null, null, id, model);
     }
 
     @PostMapping("/{id}/editar")
@@ -100,8 +122,10 @@ public class EquipoController {
                                Model model,
                                RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
+            model.addAttribute("equipos", equipoService.listarEquipos(null, null, null, null));
+            model.addAttribute("modoEdicion", true);
             cargarEnums(model);
-            return "equipos/form";
+            return "equipos/lista";
         }
         try {
             equipoService.actualizar(id, form);
@@ -109,8 +133,10 @@ public class EquipoController {
             return "redirect:/equipos";
         } catch (ReglaNegocioException ex) {
             model.addAttribute("error", ex.getMessage());
+            model.addAttribute("equipos", equipoService.listarEquipos(null, null, null, null));
+            model.addAttribute("modoEdicion", true);
             cargarEnums(model);
-            return "equipos/form";
+            return "equipos/lista";
         }
     }
 

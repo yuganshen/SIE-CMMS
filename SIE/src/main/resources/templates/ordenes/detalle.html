@@ -1,41 +1,115 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Detalle de Orden de Trabajo - SIE CMMS</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Detalle de orden')}"></head>
 <body>
-    <h1>Detalle de Orden de Trabajo</h1>
-    <div th:if="${mensajeExito}" th:text="${mensajeExito}"></div>
-    <div th:if="${mensajeError}" th:text="${mensajeError}"></div>
+<div th:replace="~{fragments/layout :: layout(~{::contenido})}">
+<section th:fragment="contenido">
+    <div class="breadcrumb-line"><a th:href="@{/ordenes}">Órdenes de trabajo</a><i class="bi bi-chevron-right"></i><strong th:text="${orden.codigo}">OT-XXXX</strong></div>
 
-    <p>Código: <span th:text="${orden.codigo}"></span></p>
-    <p>Estado: <span th:text="${orden.estado}"></span></p>
-    <p>Equipo: <span th:text="${orden.equipo != null ? orden.equipo.codigo : ''}"></span></p>
-    <p>Tipo: <span th:text="${orden.tipo}"></span></p>
-    <p>Prioridad: <span th:text="${orden.prioridad}"></span></p>
-    <p>Vencida: <span th:text="${esVencida ? 'SÍ' : 'NO'}"></span></p>
-    <p>Costo Total: <span th:text="${orden.costoTotal}"></span></p>
+    <div class="order-page-header">
+        <div>
+            <h1 th:text="${orden.codigo}">OT-XXXX</h1>
+            <div class="header-pills">
+                <span th:text="${orden.estado}" th:class="'badge-estado badge-' + ${orden.estado.name()}">Estado</span>
+                <span th:text="${orden.prioridad}" th:class="'badge-pill badge-' + ${orden.prioridad.name()}">Prioridad</span>
+                <span th:if="${esVencida}" class="overdue-pill">VENCIDA</span>
+            </div>
+        </div>
+        <div class="header-actions" th:with="rol=${session.usuario.rol},usuario=${session.usuario}">
+            <form th:if="${rol.name() == 'SUPERVISOR' and orden.estado.name() == 'CREADA'}" th:action="@{/ordenes/{id}/rechazar(id=${orden.id})}" method="post" class="d-inline-flex gap-2">
+                <input class="form-control form-control-sm" type="text" name="motivoRechazo" placeholder="Motivo obligatorio" required>
+                <button class="btn btn-outline-danger btn-sm" type="submit">Rechazar</button>
+            </form>
+            <form th:if="${rol.name() == 'SUPERVISOR' and orden.estado.name() == 'CREADA'}" th:action="@{/ordenes/{id}/aprobar(id=${orden.id})}" method="post">
+                <button class="btn btn-brand" type="submit">Aprobar</button>
+            </form>
 
-    <h2>Repuestos Utilizados</h2>
-    <ul>
-        <li th:each="r : ${repuestos}">
-            <span th:text="${r.repuesto.descripcion}"></span> - 
-            <span th:text="${r.cantidad}"></span> x 
-            <span th:text="${r.costoUnitario}"></span> = 
-            <span th:text="${r.subtotal}"></span>
-        </li>
-    </ul>
+            <form th:if="${rol.name() == 'PLANNER' and orden.estado.name() == 'APROBADA'}" th:action="@{/ordenes/{id}/asignar(id=${orden.id})}" method="post" class="d-inline-flex gap-2">
+                <select class="form-select form-select-sm" name="tecnicoId" required>
+                    <option value="">Seleccionar técnico</option>
+                    <option th:each="tecnico : ${tecnicos}" th:value="${tecnico.id}" th:text="${tecnico.nombreCompleto}"></option>
+                </select>
+                <button class="btn btn-brand" type="submit">Asignar técnico</button>
+            </form>
 
-    <h2>Historial de Estados</h2>
-    <ul>
-        <li th:each="h : ${historial}">
-            <span th:text="${h.fechaHora}"></span>: 
-            <span th:text="${h.estadoAnterior}"></span> -> 
-            <span th:text="${h.estadoNuevo}"></span> 
-            (por: <span th:text="${h.usuario != null ? h.usuario.username : ''}"></span>) - 
-            <span th:text="${h.comentario}"></span>
-        </li>
-    </ul>
+            <form th:if="${rol.name() == 'TECNICO' and orden.tecnico != null and orden.tecnico.id == usuario.id and orden.estado.name() == 'APROBADA'}" th:action="@{/ordenes/{id}/iniciar(id=${orden.id})}" method="post">
+                <button class="btn btn-brand" type="submit">Iniciar ejecución</button>
+            </form>
+            <a th:if="${rol.name() == 'TECNICO' and orden.tecnico != null and orden.tecnico.id == usuario.id and orden.estado.name() == 'EN_EJECUCION'}" th:href="@{/ordenes/{id}/ejecutar(id=${orden.id})}" class="btn btn-brand">Continuar ejecución</a>
+
+            <form th:if="${rol.name() == 'SUPERVISOR' and orden.estado.name() == 'EJECUTADA'}" th:action="@{/ordenes/{id}/cerrar(id=${orden.id})}" method="post">
+                <button class="btn btn-brand" type="submit">Cerrar orden</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="detail-card progress-card">
+        <h2 class="card-title-custom">Estado de la orden</h2>
+        <div class="state-progress" th:with="estado=${orden.estado.name()},rechazada=${estado == 'RECHAZADA'}">
+            <div th:each="paso,p : ${ {'CREADA','APROBADA','EN_EJECUCION','EJECUTADA','CERRADA'} }"
+                 th:class="'progress-step ' + (${rechazada and p.index == 0 ? 'step-rejected' : ''})"
+                 th:with="actual=${paso == estado}">
+                <span th:if="${rechazada}" th:class="'step-dot ' + (${p.index == 0 ? 'dot-rejected' : 'dot-muted'})"></span>
+                <span th:unless="${rechazada}" th:class="'step-dot ' + (${paso == estado ? 'dot-current estado-' + paso : ''}) + (${p.index == 0 or paso == 'APROBADA' and estado != 'CREADA' or paso == 'EN_EJECUCION' and (estado == 'EN_EJECUCION' or estado == 'EJECUTADA' or estado == 'CERRADA') or paso == 'EJECUTADA' and (estado == 'EJECUTADA' or estado == 'CERRADA') or paso == 'CERRADA' and estado == 'CERRADA' ? ' dot-complete' : ''})"></span>
+                <span th:text="${p.index == 0 ? 'Creada' : p.index == 1 ? 'Aprobada' : p.index == 2 ? 'En ejecución' : p.index == 3 ? 'Ejecutada' : 'Cerrada'}"></span>
+            </div>
+        </div>
+        <div th:if="${orden.estado.name() == 'RECHAZADA'}" class="rejected-state"><i class="bi bi-x-circle-fill"></i> Orden rechazada</div>
+    </div>
+
+    <div class="order-detail-grid">
+        <div class="order-main-column">
+            <div class="detail-card"><h2 class="card-title-custom">Datos generales</h2>
+                <div class="detail-grid-2">
+                    <div class="detail-field"><label>Equipo</label><a th:href="@{/equipos/{id}(id=${orden.equipo.id})}" th:text="${orden.equipo.codigo + ' · ' + orden.equipo.nombre}"></a></div>
+                    <div class="detail-field"><label>Tipo</label><span th:text="${orden.tipo}"></span></div>
+                    <div class="detail-field"><label>Programada</label><span th:text="${#temporals.format(orden.fechaProgramada,'dd/MM/yyyy')}"></span></div>
+                    <div class="detail-field"><label>Falla detectada</label><span th:text="${orden.fechaFalla != null ? #temporals.format(orden.fechaFalla,'dd/MM/yyyy HH:mm') : '—'}"></span></div>
+                    <div class="detail-field"><label>Creada por</label><span th:text="${orden.creadoPor != null ? orden.creadoPor.nombreCompleto : 'Sistema'}"></span></div>
+                    <div class="detail-field"><label>Técnico</label><span th:text="${orden.tecnico != null ? orden.tecnico.nombreCompleto : 'Sin asignar'}"></span></div>
+                    <div class="detail-field grid-full"><label>Descripción</label><span th:text="${orden.descripcion}"></span></div>
+                </div>
+            </div>
+
+            <div class="detail-card"><h2 class="card-title-custom">Ejecución</h2>
+                <div class="detail-grid-2">
+                    <div class="detail-field"><label>Inicio</label><span th:text="${orden.fechaInicio != null ? #temporals.format(orden.fechaInicio,'dd/MM/yyyy HH:mm') : '—'}"></span></div>
+                    <div class="detail-field"><label>Fin</label><span th:text="${orden.fechaFin != null ? #temporals.format(orden.fechaFin,'dd/MM/yyyy HH:mm') : '—'}"></span></div>
+                    <div class="detail-field"><label>Horas trabajadas</label><span th:text="${orden.horasTrabajadas != null ? orden.horasTrabajadas : '—'}"></span></div>
+                    <div class="detail-field"><label>Horas de parada</label><span th:text="${orden.horasParada != null ? orden.horasParada : '—'}"></span></div>
+                    <div class="detail-field grid-full"><label>Observaciones del técnico</label><span th:text="${orden.observaciones != null ? orden.observaciones : '—'}"></span></div>
+                </div>
+            </div>
+
+            <div class="detail-card"><h2 class="card-title-custom">Repuestos utilizados</h2>
+                <div class="table-responsive"><table class="table module-table mb-0"><thead><tr><th>CÓDIGO</th><th>DESCRIPCIÓN</th><th>CANTIDAD</th><th>COSTO UNIT.</th><th>SUBTOTAL</th></tr></thead>
+                <tbody><tr th:each="r : ${repuestos}"><td th:text="${r.repuesto.codigo}"></td><td th:text="${r.repuesto.descripcion}"></td><td th:text="${r.cantidad}"></td><td th:text="${#numbers.formatDecimal(r.costoUnitario,1,'POINT',2,'COMMA')}" ></td><td th:text="${#numbers.formatDecimal(r.subtotal,1,'POINT',2,'COMMA')}"></td></tr>
+                <tr th:if="${#lists.isEmpty(repuestos)}"><td colspan="5" class="text-center text-muted py-4">No hay repuestos registrados</td></tr></tbody></table></div>
+            </div>
+        </div>
+
+        <aside class="order-side-column">
+            <div class="detail-card"><h2 class="card-title-custom">Costo de la orden</h2>
+                <div class="cost-row"><span>Repuestos</span><strong th:text="${orden.costoRepuestos != null ? #numbers.formatDecimal(orden.costoRepuestos,1,'POINT',2,'COMMA') : '0.00'}"></strong></div>
+                <div class="cost-row"><span>Mano de obra</span><strong th:text="${orden.costoManoObra != null ? #numbers.formatDecimal(orden.costoManoObra,1,'POINT',2,'COMMA') : '0.00'}"></strong></div>
+                <div class="cost-row cost-total"><span th:text="${orden.estado.name() == 'CERRADA' ? 'Total final' : 'Total estimado'}"></span><strong th:text="${orden.costoTotal != null ? #numbers.formatDecimal(orden.costoTotal,1,'POINT',2,'COMMA') : '0.00'}"></strong></div>
+                <p class="cost-note"><i class="bi bi-lock"></i> El costo se congela al cerrar la orden</p>
+            </div>
+
+            <div class="detail-card"><h2 class="card-title-custom">Historial de estados</h2>
+                <div class="timeline"><div class="timeline-item" th:each="h : ${historial}"><span class="timeline-dot"></span><div><strong th:text="${h.estadoNuevo}"></strong><small th:text="${h.usuario != null ? h.usuario.nombreCompleto : 'Sistema'}"></small><time th:text="${#temporals.format(h.fechaHora,'dd/MM/yyyy HH:mm')}"></time><p th:if="${h.comentario != null}" th:text="${h.comentario}"></p></div></div></div>
+            </div>
+
+            <div class="detail-card"><h2 class="card-title-custom">Comentario del supervisor</h2>
+                <form th:if="${session.usuario.rol.name() == 'SUPERVISOR' and orden.estado.name() == 'EJECUTADA'}" th:action="@{/ordenes/{id}/devolver(id=${orden.id})}" method="post">
+                    <textarea class="form-control" name="comentario" rows="4" placeholder="Obligatorio si devuelve la orden" required></textarea>
+                    <button class="btn btn-soft-danger w-100 mt-2" type="submit">Devolver a ejecución</button>
+                </form>
+                <textarea th:unless="${session.usuario.rol.name() == 'SUPERVISOR' and orden.estado.name() == 'EJECUTADA'}" class="form-control" rows="4" placeholder="Obligatorio si devuelve la orden" disabled></textarea>
+            </div>
+        </aside>
+    </div>
+</section>
+</div>
 </body>
 </html>

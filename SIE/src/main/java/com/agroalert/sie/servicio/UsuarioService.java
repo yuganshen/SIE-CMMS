@@ -93,6 +93,13 @@ public class UsuarioService {
     }
 
     @Transactional
+    public void activar(Long id) {
+        Usuario usuario = obtenerPorId(id);
+        usuario.setActivo(true);
+        usuarioRepository.save(usuario);
+    }
+
+    @Transactional
     public void desactivar(Long id, Long idUsuarioEnSesion) {
         Usuario usuario = obtenerPorId(id);
 
