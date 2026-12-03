@@ -23,7 +23,7 @@
         <div class="kpi-card"><div class="kpi-label">Total órdenes cerradas</div><div class="kpi-value" th:text="${totalOrdenesCerradas}">0</div></div>
         <div class="kpi-card"><div class="kpi-label">Disponibilidad global</div><div class="kpi-value"><span th:text="${#numbers.formatDecimal(disponibilidadGlobal,1,'COMMA',2,'POINT')}">0,00</span><span class="kpi-unit">%</span></div></div>
         <div class="kpi-card"><div class="kpi-label">MTTR promedio</div><div class="kpi-value"><span th:text="${mttrPromedio != null ? #numbers.formatDecimal(mttrPromedio,1,'COMMA',2,'POINT') : '—'}">—</span><span class="kpi-unit">h</span></div></div>
-        <div class="kpi-card"><div class="kpi-label">Costo total acumulado</div><div class="kpi-value" th:text="'US$ ' + ${#numbers.formatDecimal(costoTotalPeriodo,1,'COMMA',2,'POINT')}">US$ 0,00</div></div>
+        <div class="kpi-card"><div class="kpi-label">Costo total acumulado</div><div class="kpi-value" th:text="'S/ ' + ${#numbers.formatDecimal(costoTotalPeriodo,1,'COMMA',2,'POINT')}">S/ 0.00</div></div>
     </div>
 
     <div class="table-card overflow-auto">
@@ -38,7 +38,7 @@
                 <td><span th:class="${d.disponibilidadPorcentaje != null and d.disponibilidadPorcentaje.doubleValue() >= 95 ? 'text-success fw-bold' : (d.disponibilidadPorcentaje != null and d.disponibilidadPorcentaje.doubleValue() >= 90 ? 'text-warning fw-bold' : 'text-danger fw-bold')}" th:text="${d.disponibilidadPorcentaje != null ? #numbers.formatDecimal(d.disponibilidadPorcentaje,1,'COMMA',2,'POINT') : '—'}"></span></td>
                 <td th:text="${d.mtbf != null ? #numbers.formatDecimal(d.mtbf,1,'COMMA',2,'POINT') : 'Sin fallas'}"></td>
                 <td th:text="${d.mttr != null ? #numbers.formatDecimal(d.mttr,1,'COMMA',2,'POINT') : '—'}"></td>
-                <td th:text="${d.costoAcumulado != null ? 'US$ ' + #numbers.formatDecimal(d.costoAcumulado,1,'COMMA',2,'POINT') : 'US$ 0,00'}"></td>
+                <td th:text="${d.costoAcumulado != null ? 'S/ ' + #numbers.formatDecimal(d.costoAcumulado,1,'COMMA',2,'POINT') : 'S/ 0.00'}"></td>
             </tr>
             <tr th:if="${#lists.isEmpty(indicadores)}"><td colspan="8" class="text-center text-secondary py-4">No hay indicadores para los filtros seleccionados.</td></tr>
             </tbody>
@@ -48,4 +48,3 @@
 </div>
 </body>
 </html>
-

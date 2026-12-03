@@ -10,9 +10,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -40,12 +41,12 @@ class EquipoServiceTest {
     }
 
     @Test
-    @DisplayName("Listar y filtrar equipos activos delega correctamente al repositorio")
+    @DisplayName("Listar y filtrar equipos activos delega correctamente al repositorio mediante Specification")
     void listarEquiposFiltrar() {
         List<Equipo> listaMock = List.of(
                 new Equipo("CAM-001", "Camión CAT", TipoEquipo.CAMION, "Tajo Cerro Verde", Criticidad.ALTA, EstadoEquipo.OPERATIVO, BigDecimal.valueOf(1000), true, LocalDateTime.now())
         );
-        when(equipoRepository.filtrarEquipos(TipoEquipo.CAMION, "Tajo Cerro Verde", Criticidad.ALTA, EstadoEquipo.OPERATIVO))
+        when(equipoRepository.findAll(ArgumentMatchers.<Specification<Equipo>>any()))
                 .thenReturn(listaMock);
 
         List<Equipo> resultado = equipoService.listarEquipos(TipoEquipo.CAMION, "Tajo Cerro Verde", Criticidad.ALTA, EstadoEquipo.OPERATIVO);
@@ -53,7 +54,20 @@ class EquipoServiceTest {
         assertNotNull(resultado);
         assertEquals(1, resultado.size());
         assertEquals("CAM-001", resultado.get(0).getCodigo());
-        verify(equipoRepository).filtrarEquipos(TipoEquipo.CAMION, "Tajo Cerro Verde", Criticidad.ALTA, EstadoEquipo.OPERATIVO);
+        verify(equipoRepository).findAll(ArgumentMatchers.<Specification<Equipo>>any());
+    }
+
+    @Test
+    @DisplayName("Listar equipos con filtros nulos o vacíos usa Specification sin fallar")
+    void listarEquiposFiltrosVacios() {
+        when(equipoRepository.findAll(ArgumentMatchers.<Specification<Equipo>>any()))
+                .thenReturn(List.of());
+
+        List<Equipo> resultado = equipoService.listarEquipos(null, "   ", null, null);
+
+        assertNotNull(resultado);
+        assertTrue(resultado.isEmpty());
+        verify(equipoRepository).findAll(ArgumentMatchers.<Specification<Equipo>>any());
     }
 
     @Test
@@ -159,7 +173,7 @@ class EquipoServiceTest {
 
         assertFalse(equipo.isActivo());
         verify(equipoRepository).save(equipo);
-        verify(equipoRepository, never()).delete(any());
+        verify(equipoRepository, never()).delete(any(Equipo.class));
         verify(equipoRepository, never()).deleteById(any());
     }
 
@@ -178,11 +192,11 @@ class EquipoServiceTest {
         equipo.setId(1L);
 
         when(equipoRepository.findById(1L)).thenReturn(Optional.of(equipo));
-        when(ordenTrabajoRepository.findByEquipoId(1L)).thenReturn(List.of());
+        when(ordenTrabajoRepository.findByEquipoIdOrderByFechaProgramadaDesc(1L)).thenReturn(List.of());
 
         List<OrdenTrabajo> historial = equipoService.obtenerHistorialOrdenes(1L);
 
         assertNotNull(historial);
-        verify(ordenTrabajoRepository).findByEquipoId(1L);
+        verify(ordenTrabajoRepository).findByEquipoIdOrderByFechaProgramadaDesc(1L);
     }
 }

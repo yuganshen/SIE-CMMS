@@ -7,12 +7,14 @@
         <div class="page-header">
             <div><h1>Dashboard de mantenimiento</h1><p>Indicadores calculados con las órdenes cerradas del período</p></div>
             <form class="d-flex align-items-center gap-2" th:action="@{/dashboard}" method="get">
-                <input class="form-control form-control-sm" type="month" name="periodo" th:value="${periodo}" aria-label="Período">
-                <select class="form-select form-select-sm" name="tipo" aria-label="Tipo de mantenimiento">
-                    <option value="">Todos los tipos</option>
-                    <option th:each="tipo:${tipos}" th:value="${tipo}" th:text="${tipo}" th:selected="${tipo.name() == filtroTipo}"></option>
+                <select class="form-select form-select-sm" name="periodo" aria-label="Período" onchange="this.form.submit()">
+                    <option th:each="p : ${periodos}" th:value="${p.key}" th:text="${p.value}" th:selected="${p.key == periodoSeleccionado}"></option>
                 </select>
-                <a class="btn btn-sm btn-light border text-nowrap" th:href="@{/reportes/exportar.csv(periodo=${periodo},tipo=${filtroTipo})}"><i class="bi bi-download me-1"></i>Exportar CSV</a>
+                <select class="form-select form-select-sm" name="tipo" aria-label="Tipo de mantenimiento" onchange="this.form.submit()">
+                    <option value="" th:selected="${tipoSeleccionado == null}">Todos los tipos</option>
+                    <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}" th:selected="${t == tipoSeleccionado}"></option>
+                </select>
+                <a class="btn btn-sm btn-light border text-nowrap" th:href="@{/reportes/exportar.csv(fechaDesde=${fechaDesde},fechaHasta=${fechaHasta},tipo=${tipoSeleccionado})}"><i class="bi bi-download me-1"></i>Exportar CSV</a>
             </form>
         </div>
 
@@ -20,7 +22,7 @@
             <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Disponibilidad promedio</div><div><span class="kpi-value" th:text="${#numbers.formatDecimal(disponibilidadPromedio,1,2)}">95.00</span><span class="kpi-unit">%</span></div><div class="kpi-foot">Meta: 95 %</div></div></div>
             <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">MTBF promedio</div><div><span class="kpi-value" th:text="${mtbfPromedio != null ? #numbers.formatDecimal(mtbfPromedio,1,2) : '—'}">—</span><span class="kpi-unit">h</span></div><div class="kpi-foot">Tiempo medio entre fallas</div></div></div>
             <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">MTTR promedio</div><div><span class="kpi-value" th:text="${mttrPromedio != null ? #numbers.formatDecimal(mttrPromedio,1,2) : '—'}">—</span><span class="kpi-unit">h</span></div><div class="kpi-foot">Tiempo medio de reparación</div></div></div>
-            <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Costo de mantenimiento</div><div><span class="kpi-unit">US$</span> <span class="kpi-value" th:text="${#numbers.formatDecimal(costoTotal,1,'COMMA',2,'POINT')}">0.00</span></div><div class="kpi-foot">Repuestos y mano de obra</div></div></div>
+            <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Costo de mantenimiento</div><div><span class="kpi-unit">S/</span> <span class="kpi-value" th:text="${#numbers.formatDecimal(costoTotal,1,'COMMA',2,'POINT')}">0.00</span></div><div class="kpi-foot">Repuestos y mano de obra</div></div></div>
         </div>
 
         <div class="row g-3 mb-3">
@@ -46,7 +48,7 @@
         </div>
 
         <div class="row g-3">
-            <div class="col-lg-6"><div class="dashboard-card"><h2 class="card-title-custom">Costo de mantenimiento por mes (US$ miles)</h2><div class="chart-wrap"><canvas id="costosChart"></canvas></div></div></div>
+            <div class="col-lg-6"><div class="dashboard-card"><h2 class="card-title-custom">Costo de mantenimiento por mes (S/ miles)</h2><div class="chart-wrap"><canvas id="costosChart"></canvas></div></div></div>
             <div class="col-lg-6"><div class="dashboard-card"><h2 class="card-title-custom">Órdenes vencidas</h2>
                 <div class="table-responsive"><table class="table table-vencidas align-middle"><thead><tr><th>CÓDIGO</th><th>EQUIPO</th><th>TIPO</th><th>PROGRAMADA</th><th>ATRASO</th></tr></thead><tbody>
                     <tr th:each="orden:${dashboard.ordenesVencidas}"><td th:text="${orden.codigo}">OT-000</td><td th:text="${orden.equipo.codigo}">CAM-014</td><td th:text="${orden.tipo}">PREVENTIVO</td><td th:text="${#temporals.format(orden.fechaProgramada,'dd/MM/yyyy')}">01/01/2026</td><td class="delay-badge" th:text="${(atrasos.get(orden.id) ?: 0) + ' días'}">12 días</td></tr>
@@ -62,7 +64,7 @@
 const costoLabels = /*[[${costosLabels}]]*/ [];
 const costoValores = /*[[${costosValores}]]*/ [];
 const etiquetasValor={id:'etiquetasValor',afterDatasetsDraw(chart){const ctx=chart.ctx;ctx.save();ctx.font='11px Inter';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#4B5563';chart.getDatasetMeta(0).data.forEach((barra,i)=>{ctx.fillText(costoValores[i].toFixed(2),barra.x,barra.y-6)}) ;ctx.restore()}};
-new Chart(document.getElementById('costosChart'), {type:'bar',plugins:[etiquetasValor],data:{labels:costoLabels,datasets:[{data:costoValores,backgroundColor:costoValores.map((v,i)=>i===costoValores.length-1?'#C8742F':'#0F5C4D'),borderRadius:5,maxBarThickness:44}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'$ '+Number(c.raw).toFixed(2)+' mil'}}},scales:{y:{beginAtZero:true,grid:{color:'#EDF0F1'},ticks:{font:{family:'Inter'},callback:v=>'$'+v}},x:{grid:{display:false},ticks:{font:{family:'Inter',size:11}}}}}});
+new Chart(document.getElementById('costosChart'), {type:'bar',plugins:[etiquetasValor],data:{labels:costoLabels,datasets:[{data:costoValores,backgroundColor:costoValores.map((v,i)=>i===costoValores.length-1?'#C8742F':'#0F5C4D'),borderRadius:5,maxBarThickness:44}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'S/ '+Number(c.raw).toFixed(2)+' mil'}}},scales:{y:{beginAtZero:true,grid:{color:'#EDF0F1'},ticks:{font:{family:'Inter'},callback:v=>'S/ '+v}},x:{grid:{display:false},ticks:{font:{family:'Inter',size:11}}}}}});
 </script>
 </body>
 </html>

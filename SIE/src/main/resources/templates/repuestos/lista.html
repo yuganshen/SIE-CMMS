@@ -22,7 +22,7 @@
             <tbody>
             <tr th:each="r:${repuestos}">
                 <td class="fw-semibold" th:text="${r.codigo}"></td><td th:text="${r.descripcion}"></td><td th:text="${r.unidad}"></td>
-                <td th:text="'US$ ' + ${#numbers.formatDecimal(r.costoUnitario,1,'COMMA',2,'POINT')}"></td>
+                <td th:text="'S/ ' + ${#numbers.formatDecimal(r.costoUnitario,1,'COMMA',2,'POINT')}"></td>
                 <td><span th:class="${r.activo ? 'status-active' : 'status-inactive'}" th:text="${r.activo ? 'Activo' : 'Inactivo'}"></span></td>
                 <td><div class="table-actions"><a class="btn btn-sm btn-outline-secondary" th:href="@{/repuestos/{id}/editar(id=${r.id})}">Editar</a><form th:action="@{/repuestos/{id}/desactivar(id=${r.id})}" method="post" th:if="${r.activo}"><button class="btn btn-sm btn-outline-danger" type="submit">Desactivar</button></form></div></td>
             </tr>
@@ -38,7 +38,7 @@
                 <div class="col-md-3"><label class="form-label small">Código</label><input class="form-control" th:field="*{codigo}"><div class="text-danger small" th:errors="*{codigo}"></div></div>
                 <div class="col-md-3"><label class="form-label small">Descripción</label><input class="form-control" th:field="*{descripcion}"><div class="text-danger small" th:errors="*{descripcion}"></div></div>
                 <div class="col-md-3"><label class="form-label small">Unidad</label><select class="form-select" th:field="*{unidad}"><option value="">Seleccionar</option><option th:each="u:${unidades}" th:value="${u}" th:text="${u}"></option></select><div class="text-danger small" th:errors="*{unidad}"></div></div>
-                <div class="col-md-3"><label class="form-label small">Costo unitario</label><input type="number" step="0.01" min="0.01" class="form-control" th:field="*{costoUnitario}"><div class="text-danger small" th:errors="*{costoUnitario}"></div></div>
+                <div class="col-md-3"><label class="form-label small">Costo unitario (S/)</label><input type="number" step="0.01" min="0.01" class="form-control" th:field="*{costoUnitario}"><div class="text-danger small" th:errors="*{costoUnitario}"></div></div>
                 <div class="col-12 d-flex justify-content-end gap-2"><a class="btn btn-light border" th:href="@{/repuestos}">Cancelar</a><button class="btn btn-brand" type="submit">Guardar</button></div>
             </div>
         </form>

@@ -1,13 +1,16 @@
 package com.agroalert.sie.servicio;
 
+import com.agroalert.sie.dto.DashboardDTO;
 import com.agroalert.sie.dto.IndicadorEquipoDTO;
 import com.agroalert.sie.modelo.*;
 import com.agroalert.sie.repositorio.EquipoRepository;
 import com.agroalert.sie.repositorio.OrdenTrabajoRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -15,6 +18,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -49,6 +53,37 @@ class IndicadorServiceTest {
         assertNull(d.getMtbf());
         assertNull(d.getMttr());
         assertEquals(0, d.getCantidadCorrectivas());
+    }
+
+    @Test void filtraIndicadoresYDashboardPorTipoMantenimiento() {
+        Equipo equipo = new Equipo(); equipo.setId(3L); equipo.setCodigo("PAL-001"); equipo.setNombre("Pala 1");
+        OrdenTrabajo preventiva = cerrada(equipo, TipoMantenimiento.PREVENTIVO, "4.00", "2.00", "80.00");
+        OrdenTrabajo correctiva = cerrada(equipo, TipoMantenimiento.CORRECTIVO, "8.00", "6.00", "220.00");
+        when(ordenRepository.findCerradasEnPeriodo(any(), any())).thenReturn(List.of(preventiva, correctiva));
+        when(ordenRepository.findAll(ArgumentMatchers.<Specification<OrdenTrabajo>>any()))
+                .thenReturn(List.of(preventiva));
+        when(ordenRepository.findOrdenesVencidas(any())).thenReturn(List.of());
+
+        DashboardDTO dashboard = new IndicadorService(ordenRepository, equipoRepository)
+                .construirDashboard(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31), TipoMantenimiento.PREVENTIVO);
+
+        assertEquals(1, dashboard.getIndicadores().size());
+        assertEquals(0, dashboard.getIndicadores().get(0).getCostoAcumulado().compareTo(new BigDecimal("80.00")));
+        assertEquals(1L, dashboard.getConteoPorEstado().get(EstadoOrden.CERRADA));
+        assertTrue(dashboard.getEquiposMasFallas().isEmpty());
+        verify(ordenRepository).findAll(ArgumentMatchers.<Specification<OrdenTrabajo>>any());
+    }
+
+    @Test void construirDashboardConFiltrosNulosUsaFechasPorDefectoYSpecification() {
+        when(ordenRepository.findCerradasEnPeriodo(notNull(), notNull())).thenReturn(List.of());
+        when(ordenRepository.findAll(ArgumentMatchers.<Specification<OrdenTrabajo>>any())).thenReturn(List.of());
+        when(ordenRepository.findOrdenesVencidas(notNull())).thenReturn(List.of());
+
+        DashboardDTO dashboard = new IndicadorService(ordenRepository, equipoRepository)
+                .construirDashboard(null, null, null);
+
+        assertNotNull(dashboard);
+        verify(ordenRepository).findAll(ArgumentMatchers.<Specification<OrdenTrabajo>>any());
     }
 
     private OrdenTrabajo cerrada(Equipo equipo, TipoMantenimiento tipo, String trabajadas, String parada, String costo) {

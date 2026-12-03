@@ -9,8 +9,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -34,30 +36,29 @@ class RepuestoServiceTest {
     }
 
     @Test
-    @DisplayName("Listar activos sin búsqueda retorna todos los activos")
+    @DisplayName("Listar activos sin búsqueda delega a Specification")
     void listarActivosSinBusqueda() {
-        when(repuestoRepository.findByActivoTrue()).thenReturn(List.of(
+        when(repuestoRepository.findAll(ArgumentMatchers.<Specification<Repuesto>>any())).thenReturn(List.of(
                 new Repuesto("REP-001", "Filtro Aceite", "UND", new BigDecimal("50.00"), true)
         ));
 
         List<Repuesto> resultado = repuestoService.listarActivos(null);
 
         assertEquals(1, resultado.size());
-        verify(repuestoRepository).findByActivoTrue();
-        verify(repuestoRepository, never()).filtrarRepuestos(anyString());
+        verify(repuestoRepository).findAll(ArgumentMatchers.<Specification<Repuesto>>any());
     }
 
     @Test
-    @DisplayName("Listar activos con búsqueda delega a filtrarRepuestos")
+    @DisplayName("Listar activos con búsqueda delega a Specification")
     void listarActivosConBusqueda() {
-        when(repuestoRepository.filtrarRepuestos("filtro")).thenReturn(List.of(
+        when(repuestoRepository.findAll(ArgumentMatchers.<Specification<Repuesto>>any())).thenReturn(List.of(
                 new Repuesto("REP-001", "Filtro Hidráulico", "UND", new BigDecimal("120.00"), true)
         ));
 
         List<Repuesto> resultado = repuestoService.listarActivos("filtro");
 
         assertEquals(1, resultado.size());
-        verify(repuestoRepository).filtrarRepuestos("filtro");
+        verify(repuestoRepository).findAll(ArgumentMatchers.<Specification<Repuesto>>any());
     }
 
     @Test
@@ -121,7 +122,7 @@ class RepuestoServiceTest {
 
         assertFalse(repuesto.isActivo());
         verify(repuestoRepository).save(repuesto);
-        verify(repuestoRepository, never()).delete(any());
+        verify(repuestoRepository, never()).delete(any(Repuesto.class));
         verify(repuestoRepository, never()).deleteById(any());
     }
 

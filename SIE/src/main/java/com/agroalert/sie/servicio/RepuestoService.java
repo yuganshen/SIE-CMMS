@@ -5,11 +5,15 @@ import com.agroalert.sie.excepcion.RecursoNoEncontradoException;
 import com.agroalert.sie.excepcion.ReglaNegocioException;
 import com.agroalert.sie.modelo.Repuesto;
 import com.agroalert.sie.repositorio.RepuestoRepository;
+import jakarta.persistence.criteria.Predicate;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class RepuestoService {
@@ -22,10 +26,22 @@ public class RepuestoService {
 
     @Transactional(readOnly = true)
     public List<Repuesto> listarActivos(String busqueda) {
-        if (busqueda != null && !busqueda.trim().isEmpty()) {
-            return repuestoRepository.filtrarRepuestos(busqueda.trim());
-        }
-        return repuestoRepository.findByActivoTrue();
+        String textoFiltro = (busqueda != null && !busqueda.trim().isEmpty())
+                ? busqueda.trim().toLowerCase(Locale.ROOT)
+                : null;
+        Specification<Repuesto> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.isTrue(root.get("activo")));
+            if (textoFiltro != null) {
+                String patron = "%" + textoFiltro + "%";
+                predicates.add(cb.or(
+                        cb.like(cb.lower(root.get("codigo")), patron),
+                        cb.like(cb.lower(root.get("descripcion")), patron)
+                ));
+            }
+            return cb.and(predicates.toArray(Predicate[]::new));
+        };
+        return repuestoRepository.findAll(spec);
     }
 
     @Transactional(readOnly = true)

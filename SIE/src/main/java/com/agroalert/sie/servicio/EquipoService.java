@@ -10,12 +10,16 @@ import com.agroalert.sie.modelo.OrdenTrabajo;
 import com.agroalert.sie.modelo.TipoEquipo;
 import com.agroalert.sie.repositorio.EquipoRepository;
 import com.agroalert.sie.repositorio.OrdenTrabajoRepository;
+import jakarta.persistence.criteria.Predicate;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class EquipoService {
@@ -35,8 +39,27 @@ public class EquipoService {
 
     @Transactional(readOnly = true)
     public List<Equipo> listarEquipos(TipoEquipo tipo, String ubicacion, Criticidad criticidad, EstadoEquipo estado) {
-        String ubicacionFiltro = (ubicacion != null && !ubicacion.trim().isEmpty()) ? ubicacion.trim() : null;
-        return equipoRepository.filtrarEquipos(tipo, ubicacionFiltro, criticidad, estado);
+        String ubicacionFiltro = (ubicacion != null && !ubicacion.trim().isEmpty())
+                ? ubicacion.trim().toLowerCase(Locale.ROOT)
+                : null;
+        Specification<Equipo> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.isTrue(root.get("activo")));
+            if (tipo != null) {
+                predicates.add(cb.equal(root.get("tipo"), tipo));
+            }
+            if (criticidad != null) {
+                predicates.add(cb.equal(root.get("criticidad"), criticidad));
+            }
+            if (estado != null) {
+                predicates.add(cb.equal(root.get("estado"), estado));
+            }
+            if (ubicacionFiltro != null) {
+                predicates.add(cb.like(cb.lower(root.get("ubicacion")), "%" + ubicacionFiltro + "%"));
+            }
+            return cb.and(predicates.toArray(Predicate[]::new));
+        };
+        return equipoRepository.findAll(spec);
     }
 
     @Transactional(readOnly = true)
@@ -49,7 +72,7 @@ public class EquipoService {
     public List<OrdenTrabajo> obtenerHistorialOrdenes(Long equipoId) {
         // Valida que el equipo exista
         obtenerPorId(equipoId);
-        return ordenTrabajoRepository.findByEquipoId(equipoId);
+        return ordenTrabajoRepository.findByEquipoIdOrderByFechaProgramadaDesc(equipoId);
     }
 
     @Transactional

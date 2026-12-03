@@ -10,13 +10,17 @@ import com.agroalert.sie.excepcion.ReglaNegocioException;
 import com.agroalert.sie.excepcion.TransicionInvalidaException;
 import com.agroalert.sie.modelo.*;
 import com.agroalert.sie.repositorio.*;
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -462,18 +466,35 @@ public class OrdenTrabajoService {
 
     @Transactional(readOnly = true)
     public List<OrdenTrabajo> listarOrdenes(FiltroOrdenForm filtro) {
-        if (filtro == null) {
-            return ordenTrabajoRepository.filtrarOrdenes(null, null, null, null, null, null, null);
-        }
-        return ordenTrabajoRepository.filtrarOrdenes(
-                filtro.getEstado(),
-                filtro.getTipo(),
-                filtro.getPrioridad(),
-                filtro.getEquipoId(),
-                filtro.getTecnicoId(),
-                filtro.getFechaDesde(),
-                filtro.getFechaHasta()
-        );
+        Specification<OrdenTrabajo> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            if (filtro != null) {
+                if (filtro.getEstado() != null) {
+                    predicates.add(cb.equal(root.get("estado"), filtro.getEstado()));
+                }
+                if (filtro.getTipo() != null) {
+                    predicates.add(cb.equal(root.get("tipo"), filtro.getTipo()));
+                }
+                if (filtro.getPrioridad() != null) {
+                    predicates.add(cb.equal(root.get("prioridad"), filtro.getPrioridad()));
+                }
+                if (filtro.getEquipoId() != null) {
+                    predicates.add(cb.equal(root.get("equipo").get("id"), filtro.getEquipoId()));
+                }
+                if (filtro.getTecnicoId() != null) {
+                    predicates.add(cb.equal(root.get("tecnico").get("id"), filtro.getTecnicoId()));
+                }
+                if (filtro.getFechaDesde() != null) {
+                    predicates.add(cb.greaterThanOrEqualTo(root.get("fechaProgramada"), filtro.getFechaDesde()));
+                }
+                if (filtro.getFechaHasta() != null) {
+                    predicates.add(cb.lessThanOrEqualTo(root.get("fechaProgramada"), filtro.getFechaHasta()));
+                }
+            }
+            return predicates.isEmpty() ? null : cb.and(predicates.toArray(Predicate[]::new));
+        };
+        Sort sort = Sort.by(Sort.Order.desc("fechaProgramada"), Sort.Order.desc("id"));
+        return ordenTrabajoRepository.findAll(spec, sort);
     }
 
     @Transactional(readOnly = true)

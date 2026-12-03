@@ -83,16 +83,16 @@
 
             <div class="detail-card"><h2 class="card-title-custom">Repuestos utilizados</h2>
                 <div class="table-responsive"><table class="table module-table mb-0"><thead><tr><th>CÓDIGO</th><th>DESCRIPCIÓN</th><th>CANTIDAD</th><th>COSTO UNIT.</th><th>SUBTOTAL</th></tr></thead>
-                <tbody><tr th:each="r : ${repuestos}"><td th:text="${r.repuesto != null ? r.repuesto.codigo : '—'}"></td><td th:text="${r.repuesto != null ? r.repuesto.descripcion : '—'}"></td><td th:text="${r.cantidad != null ? r.cantidad : 0}"></td><td th:text="${r.costoUnitario != null ? #numbers.formatDecimal(r.costoUnitario,1,'POINT',2,'COMMA') : '0.00'}" ></td><td th:text="${r.subtotal != null ? #numbers.formatDecimal(r.subtotal,1,'POINT',2,'COMMA') : '0.00'}"></td></tr>
+                <tbody><tr th:each="r : ${repuestos}"><td th:text="${r.repuesto != null ? r.repuesto.codigo : '—'}"></td><td th:text="${r.repuesto != null ? r.repuesto.descripcion : '—'}"></td><td th:text="${r.cantidad != null ? r.cantidad : 0}"></td><td th:text="${r.costoUnitario != null ? 'S/ ' + #numbers.formatDecimal(r.costoUnitario,1,'POINT',2,'COMMA') : 'S/ 0,00'}" ></td><td th:text="${r.subtotal != null ? 'S/ ' + #numbers.formatDecimal(r.subtotal,1,'POINT',2,'COMMA') : 'S/ 0,00'}"></td></tr>
                 <tr th:if="${#lists.isEmpty(repuestos)}"><td colspan="5" class="text-center text-muted py-4">No hay repuestos registrados</td></tr></tbody></table></div>
             </div>
         </div>
 
         <aside class="order-side-column">
             <div class="detail-card"><h2 class="card-title-custom">Costo de la orden</h2>
-                <div class="cost-row"><span>Repuestos</span><strong th:text="${orden.costoRepuestos != null ? #numbers.formatDecimal(orden.costoRepuestos,1,'POINT',2,'COMMA') : '0.00'}"></strong></div>
-                <div class="cost-row"><span>Mano de obra</span><strong th:text="${orden.costoManoObra != null ? #numbers.formatDecimal(orden.costoManoObra,1,'POINT',2,'COMMA') : '0.00'}"></strong></div>
-                <div class="cost-row cost-total"><span th:text="${orden.estado.name() == 'CERRADA' ? 'Total final' : 'Total estimado'}"></span><strong th:text="${orden.costoTotal != null ? #numbers.formatDecimal(orden.costoTotal,1,'POINT',2,'COMMA') : '0.00'}"></strong></div>
+                <div class="cost-row"><span>Repuestos</span><strong th:text="${orden.costoRepuestos != null ? 'S/ ' + #numbers.formatDecimal(orden.costoRepuestos,1,'POINT',2,'COMMA') : 'S/ 0,00'}"></strong></div>
+                <div class="cost-row"><span>Mano de obra</span><strong th:text="${orden.costoManoObra != null ? 'S/ ' + #numbers.formatDecimal(orden.costoManoObra,1,'POINT',2,'COMMA') : 'S/ 0,00'}"></strong></div>
+                <div class="cost-row cost-total"><span th:text="${orden.estado.name() == 'CERRADA' ? 'Total final' : 'Total estimado'}"></span><strong th:text="${orden.costoTotal != null ? 'S/ ' + #numbers.formatDecimal(orden.costoTotal,1,'POINT',2,'COMMA') : 'S/ 0,00'}"></strong></div>
                 <p class="cost-note"><i class="bi bi-lock"></i> El costo se congela al cerrar la orden</p>
             </div>
 

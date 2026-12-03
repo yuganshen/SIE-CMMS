@@ -1,6 +1,7 @@
 package com.agroalert.sie.servicio;
 
 import com.agroalert.sie.dto.AgregarRepuestoForm;
+import com.agroalert.sie.dto.FiltroOrdenForm;
 import com.agroalert.sie.dto.FinalizarOrdenForm;
 import com.agroalert.sie.dto.OrdenTrabajoForm;
 import com.agroalert.sie.excepcion.AccesoDenegadoException;
@@ -14,8 +15,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -423,7 +427,7 @@ class OrdenTrabajoServiceTest {
     }
 
     // ---------------------------------------------------------
-    // 9. CÁLCULO DE VENCIDAS Y CONSULTA DE MIS ÓRDENES
+    // 9. CÁLCULO DE VENCIDAS, FILTROS CON SPECIFICATION Y MIS ÓRDENES
     // ---------------------------------------------------------
     @Test
     @DisplayName("esVencida retorna true solo si fechaProgramada es anterior a hoy y no está CERRADA ni RECHAZADA")
@@ -443,6 +447,22 @@ class OrdenTrabajoServiceTest {
 
         ot.setEstado(EstadoOrden.RECHAZADA);
         assertFalse(ordenTrabajoService.esVencida(ot));
+    }
+
+    @Test
+    @DisplayName("Listar órdenes con filtro nulo o con parámetros delega a Specification y Sort")
+    void listarOrdenesConSpecification() {
+        when(ordenTrabajoRepository.findAll(ArgumentMatchers.<Specification<OrdenTrabajo>>any(), any(Sort.class)))
+                .thenReturn(List.of());
+
+        List<OrdenTrabajo> sinFiltro = ordenTrabajoService.listarOrdenes(null);
+        List<OrdenTrabajo> conFiltro = ordenTrabajoService.listarOrdenes(
+                new FiltroOrdenForm(EstadoOrden.CREADA, null, Prioridad.ALTA, 10L, null, LocalDate.now().minusDays(7), null));
+
+        assertNotNull(sinFiltro);
+        assertNotNull(conFiltro);
+        verify(ordenTrabajoRepository, times(2))
+                .findAll(ArgumentMatchers.<Specification<OrdenTrabajo>>any(), any(Sort.class));
     }
 
     @Test
