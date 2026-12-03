@@ -24,7 +24,7 @@ public class PlanPreventivoController {
         this.planService = planService; this.equipoService = equipoService;
     }
 
-    @GetMapping("/planes") @RolesPermitidos({Rol.PLANNER})
+    @GetMapping("/planes") @RolesPermitidos({Rol.PLANNER, Rol.SUPERVISOR})
     public String listar(Model model) {
         model.addAttribute("planes", planService.listarPlanes());
         model.addAttribute("ordenesVencidas", planService.listarOrdenesVencidas());

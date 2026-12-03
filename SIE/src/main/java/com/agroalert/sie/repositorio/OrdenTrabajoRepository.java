@@ -19,6 +19,9 @@ public interface OrdenTrabajoRepository extends JpaRepository<OrdenTrabajo, Long
 
     Optional<OrdenTrabajo> findByCodigo(String codigo);
 
+    @Query("SELECT o FROM OrdenTrabajo o JOIN FETCH o.equipo LEFT JOIN FETCH o.plan LEFT JOIN FETCH o.creadoPor LEFT JOIN FETCH o.tecnico LEFT JOIN FETCH o.cerradoPor WHERE o.id = :id")
+    Optional<OrdenTrabajo> findDetallePorId(@Param("id") Long id);
+
     boolean existsByCodigo(String codigo);
 
     boolean existsByPlanIdAndReferenciaVencimiento(Long planId, String referenciaVencimiento);
@@ -27,7 +30,8 @@ public interface OrdenTrabajoRepository extends JpaRepository<OrdenTrabajo, Long
 
     List<OrdenTrabajo> findByTecnicoId(Long tecnicoId);
 
-    List<OrdenTrabajo> findByTecnicoIdOrderByFechaProgramadaDesc(Long tecnicoId);
+    @Query("SELECT o FROM OrdenTrabajo o JOIN FETCH o.equipo LEFT JOIN FETCH o.tecnico LEFT JOIN FETCH o.plan LEFT JOIN FETCH o.creadoPor WHERE o.tecnico.id = :tecnicoId ORDER BY o.fechaProgramada DESC, o.id DESC")
+    List<OrdenTrabajo> findByTecnicoIdOrderByFechaProgramadaDesc(@Param("tecnicoId") Long tecnicoId);
 
     List<OrdenTrabajo> findByEquipoId(Long equipoId);
 
@@ -35,7 +39,7 @@ public interface OrdenTrabajoRepository extends JpaRepository<OrdenTrabajo, Long
 
     List<OrdenTrabajo> findByTipo(TipoMantenimiento tipo);
 
-    @Query("SELECT o FROM OrdenTrabajo o WHERE o.estado NOT IN ('CERRADA', 'RECHAZADA') AND o.fechaProgramada < :hoy")
+    @Query("SELECT o FROM OrdenTrabajo o JOIN FETCH o.equipo WHERE o.estado NOT IN ('CERRADA', 'RECHAZADA') AND o.fechaProgramada < :hoy")
     List<OrdenTrabajo> findOrdenesVencidas(@Param("hoy") LocalDate hoy);
 
     @Query("SELECT o FROM OrdenTrabajo o WHERE o.estado = com.agroalert.sie.modelo.EstadoOrden.CERRADA " +
@@ -47,7 +51,8 @@ public interface OrdenTrabajoRepository extends JpaRepository<OrdenTrabajo, Long
     @Query("SELECT o.codigo FROM OrdenTrabajo o WHERE o.codigo LIKE CONCAT('OT-', :anio, '-%') ORDER BY o.codigo DESC")
     List<String> findCodigosPorAnio(@Param("anio") String anio);
 
-    @Query("SELECT o FROM OrdenTrabajo o WHERE " +
+    @Query("SELECT o FROM OrdenTrabajo o " +
+           "JOIN FETCH o.equipo LEFT JOIN FETCH o.tecnico LEFT JOIN FETCH o.plan LEFT JOIN FETCH o.creadoPor WHERE " +
            "(:estado IS NULL OR o.estado = :estado) AND " +
            "(:tipo IS NULL OR o.tipo = :tipo) AND " +
            "(:prioridad IS NULL OR o.prioridad = :prioridad) AND " +

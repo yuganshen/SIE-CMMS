@@ -28,8 +28,8 @@
                 <div th:with="max=${maxEstados != null and maxEstados > 0 ? maxEstados : 1}">
                     <div class="estado-row" th:each="estado:${estados}">
                         <label th:switch="${estado.name()}"><span th:case="CREADA">Creada</span><span th:case="APROBADA">Aprobada</span><span th:case="EN_EJECUCION">En ejecución</span><span th:case="EJECUTADA">Ejecutada</span><span th:case="CERRADA">Cerrada</span><span th:case="RECHAZADA">Rechazada</span></label>
-                        <div class="bar-track"><div class="bar-fill" th:classappend="' estado-' + ${estado.name()}" th:style="'width:' + (${dashboard.conteoPorEstado[estado] == null ? 0 : dashboard.conteoPorEstado[estado]} * 100 / ${max}) + '%'"></div></div>
-                        <div class="bar-count" th:text="${dashboard.conteoPorEstado[estado]}">0</div>
+                        <div class="bar-track"><div class="bar-fill" th:classappend="' estado-' + ${estado.name()}" th:style="'width:' + (${dashboard.conteoPorEstado.get(estado) ?: 0} * 100 / ${max}) + '%'"></div></div>
+                        <div class="bar-count" th:text="${dashboard.conteoPorEstado.get(estado) ?: 0}">0</div>
                     </div>
                 </div>
             </div></div>
@@ -49,7 +49,7 @@
             <div class="col-lg-6"><div class="dashboard-card"><h2 class="card-title-custom">Costo de mantenimiento por mes (US$ miles)</h2><div class="chart-wrap"><canvas id="costosChart"></canvas></div></div></div>
             <div class="col-lg-6"><div class="dashboard-card"><h2 class="card-title-custom">Órdenes vencidas</h2>
                 <div class="table-responsive"><table class="table table-vencidas align-middle"><thead><tr><th>CÓDIGO</th><th>EQUIPO</th><th>TIPO</th><th>PROGRAMADA</th><th>ATRASO</th></tr></thead><tbody>
-                    <tr th:each="orden:${dashboard.ordenesVencidas}"><td th:text="${orden.codigo}">OT-000</td><td th:text="${orden.equipo.codigo}">CAM-014</td><td th:text="${orden.tipo}">PREVENTIVO</td><td th:text="${#temporals.format(orden.fechaProgramada,'dd/MM/yyyy')}">01/01/2026</td><td class="delay-badge" th:text="${atrasos[orden.id] + ' días'}">12 días</td></tr>
+                    <tr th:each="orden:${dashboard.ordenesVencidas}"><td th:text="${orden.codigo}">OT-000</td><td th:text="${orden.equipo.codigo}">CAM-014</td><td th:text="${orden.tipo}">PREVENTIVO</td><td th:text="${#temporals.format(orden.fechaProgramada,'dd/MM/yyyy')}">01/01/2026</td><td class="delay-badge" th:text="${(atrasos.get(orden.id) ?: 0) + ' días'}">12 días</td></tr>
                     <tr th:if="${#lists.isEmpty(dashboard.ordenesVencidas)}"><td colspan="5" class="text-center text-secondary py-4">No hay órdenes vencidas</td></tr>
                 </tbody></table></div>
                 <a th:href="@{/ordenes}" class="btn btn-light border btn-sm w-100">Ver todas las órdenes</a>

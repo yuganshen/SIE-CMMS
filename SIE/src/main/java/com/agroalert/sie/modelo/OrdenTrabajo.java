@@ -117,8 +117,15 @@ public class OrdenTrabajo {
         }
     }
 
+    @Transient
     public boolean isVencida() {
         return isVencida(LocalDate.now());
+    }
+
+    @Transient
+    public long getDiasAtraso() {
+        if (!isVencida()) return 0L;
+        return java.time.temporal.ChronoUnit.DAYS.between(fechaProgramada, LocalDate.now());
     }
 
     public boolean isVencida(LocalDate fechaReferencia) {

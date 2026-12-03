@@ -24,10 +24,10 @@
                  th:attr="data-filter=${o.estado.name() == 'APROBADA' or o.estado.name() == 'EN_EJECUCION' ? 'pending' : (o.estado.name() == 'EJECUTADA' or o.estado.name() == 'CERRADA' ? 'finished' : 'all')}">
             <div class="order-card-main">
                 <div class="order-card-top"><strong th:text="${o.codigo}"></strong><span th:text="${o.estado}" th:class="'badge-estado badge-' + ${o.estado.name()}"></span><span th:text="${o.prioridad}" th:class="'badge-pill badge-' + ${o.prioridad.name()}"></span></div>
-                <div th:if="${o.isVencida(hoy)}" class="text-vencida small mb-1"><i class="bi bi-exclamation-triangle-fill"></i> Vencida hace <span th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(o.fechaProgramada,hoy)}"></span> días</div>
-                <h3 th:text="${o.equipo.codigo + ' · ' + o.equipo.nombre}"></h3>
+                <div th:if="${o.fechaProgramada != null and o.estado != null and o.estado.name() != 'CERRADA' and o.estado.name() != 'RECHAZADA' and o.fechaProgramada.isBefore(hoy)}" class="text-vencida small mb-1"><i class="bi bi-exclamation-triangle-fill"></i> Vencida hace <span th:text="${o.diasAtraso}"></span> días</div>
+                <h3 th:text="${o.equipo != null ? o.equipo.codigo + ' · ' + o.equipo.nombre : 'Equipo no disponible'}"></h3>
                 <p th:text="${o.descripcion}"></p>
-                <div class="order-card-foot"><span th:text="${o.tipo}"></span><span>·</span><span th:text="${#temporals.format(o.fechaProgramada,'dd/MM/yyyy')}"></span><span>·</span><span th:text="${o.equipo.ubicacion}"></span></div>
+                <div class="order-card-foot"><span th:text="${o.tipo}"></span><span>·</span><span th:text="${o.fechaProgramada != null ? #temporals.format(o.fechaProgramada,'dd/MM/yyyy') : 'Sin fecha'}"></span><span>·</span><span th:text="${o.equipo != null ? o.equipo.ubicacion : ''}"></span></div>
             </div>
             <div class="order-card-action">
                 <a th:if="${o.estado.name() == 'EN_EJECUCION'}" th:href="@{/ordenes/{id}/ejecutar(id=${o.id})}" class="btn btn-brand">Continuar ejecución</a>

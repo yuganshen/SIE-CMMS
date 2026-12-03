@@ -61,9 +61,9 @@
         <div class="order-main-column">
             <div class="detail-card"><h2 class="card-title-custom">Datos generales</h2>
                 <div class="detail-grid-2">
-                    <div class="detail-field"><label>Equipo</label><a th:href="@{/equipos/{id}(id=${orden.equipo.id})}" th:text="${orden.equipo.codigo + ' · ' + orden.equipo.nombre}"></a></div>
+                    <div class="detail-field"><label>Equipo</label><a th:if="${orden.equipo != null}" th:href="@{/equipos/{id}(id=${orden.equipo.id})}" th:text="${orden.equipo.codigo + ' · ' + orden.equipo.nombre}"></a><span th:unless="${orden.equipo != null}">Sin equipo</span></div>
                     <div class="detail-field"><label>Tipo</label><span th:text="${orden.tipo}"></span></div>
-                    <div class="detail-field"><label>Programada</label><span th:text="${#temporals.format(orden.fechaProgramada,'dd/MM/yyyy')}"></span></div>
+                    <div class="detail-field"><label>Programada</label><span th:text="${orden.fechaProgramada != null ? #temporals.format(orden.fechaProgramada,'dd/MM/yyyy') : '—'}"></span></div>
                     <div class="detail-field"><label>Falla detectada</label><span th:text="${orden.fechaFalla != null ? #temporals.format(orden.fechaFalla,'dd/MM/yyyy HH:mm') : '—'}"></span></div>
                     <div class="detail-field"><label>Creada por</label><span th:text="${orden.creadoPor != null ? orden.creadoPor.nombreCompleto : 'Sistema'}"></span></div>
                     <div class="detail-field"><label>Técnico</label><span th:text="${orden.tecnico != null ? orden.tecnico.nombreCompleto : 'Sin asignar'}"></span></div>
@@ -83,7 +83,7 @@
 
             <div class="detail-card"><h2 class="card-title-custom">Repuestos utilizados</h2>
                 <div class="table-responsive"><table class="table module-table mb-0"><thead><tr><th>CÓDIGO</th><th>DESCRIPCIÓN</th><th>CANTIDAD</th><th>COSTO UNIT.</th><th>SUBTOTAL</th></tr></thead>
-                <tbody><tr th:each="r : ${repuestos}"><td th:text="${r.repuesto.codigo}"></td><td th:text="${r.repuesto.descripcion}"></td><td th:text="${r.cantidad}"></td><td th:text="${#numbers.formatDecimal(r.costoUnitario,1,'POINT',2,'COMMA')}" ></td><td th:text="${#numbers.formatDecimal(r.subtotal,1,'POINT',2,'COMMA')}"></td></tr>
+                <tbody><tr th:each="r : ${repuestos}"><td th:text="${r.repuesto != null ? r.repuesto.codigo : '—'}"></td><td th:text="${r.repuesto != null ? r.repuesto.descripcion : '—'}"></td><td th:text="${r.cantidad != null ? r.cantidad : 0}"></td><td th:text="${r.costoUnitario != null ? #numbers.formatDecimal(r.costoUnitario,1,'POINT',2,'COMMA') : '0.00'}" ></td><td th:text="${r.subtotal != null ? #numbers.formatDecimal(r.subtotal,1,'POINT',2,'COMMA') : '0.00'}"></td></tr>
                 <tr th:if="${#lists.isEmpty(repuestos)}"><td colspan="5" class="text-center text-muted py-4">No hay repuestos registrados</td></tr></tbody></table></div>
             </div>
         </div>

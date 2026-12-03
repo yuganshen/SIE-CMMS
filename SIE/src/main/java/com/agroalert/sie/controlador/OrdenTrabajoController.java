@@ -24,6 +24,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Arrays;
 import java.util.List;
 
 @Controller
@@ -43,6 +44,13 @@ public class OrdenTrabajoController {
         this.equipoService = equipoService;
         this.repuestoService = repuestoService;
         this.usuarioRepository = usuarioRepository;
+    }
+
+    @org.springframework.web.bind.annotation.ModelAttribute
+    public void cargarAtributosOrdenes(Model model) {
+        if (!model.containsAttribute("equipos")) model.addAttribute("equipos", java.util.Collections.emptyList());
+        if (!model.containsAttribute("tipos")) model.addAttribute("tipos", java.util.Arrays.asList(TipoMantenimiento.values()));
+        if (!model.containsAttribute("prioridades")) model.addAttribute("prioridades", java.util.Arrays.asList(Prioridad.values()));
     }
 
     @GetMapping("/ordenes")
@@ -339,16 +347,19 @@ public class OrdenTrabajoController {
     }
 
     private void cargarCatalogosFiltro(Model model) {
-        model.addAttribute("equipos", equipoService.listarActivos());
-        model.addAttribute("tecnicos", usuarioRepository.findByRolAndActivoTrue(Rol.TECNICO));
-        model.addAttribute("estados", EstadoOrden.values());
-        model.addAttribute("tipos", TipoMantenimiento.values());
-        model.addAttribute("prioridades", Prioridad.values());
+        List<?> equiposActivos = equipoService.listarActivos();
+        List<?> tecnicosActivos = usuarioRepository.findByRolAndActivoTrue(Rol.TECNICO);
+        model.addAttribute("equipos", equiposActivos != null ? equiposActivos : List.of());
+        model.addAttribute("tecnicos", tecnicosActivos != null ? tecnicosActivos : List.of());
+        model.addAttribute("estados", Arrays.asList(EstadoOrden.values()));
+        model.addAttribute("tipos", Arrays.asList(TipoMantenimiento.values()));
+        model.addAttribute("prioridades", Arrays.asList(Prioridad.values()));
     }
 
     private void cargarCatalogosFormulario(Model model) {
-        model.addAttribute("equipos", equipoService.listarActivos());
-        model.addAttribute("tipos", TipoMantenimiento.values());
-        model.addAttribute("prioridades", Prioridad.values());
+        List<?> equiposActivos = equipoService.listarActivos();
+        model.addAttribute("equipos", equiposActivos == null ? java.util.Collections.emptyList() : equiposActivos);
+        model.addAttribute("tipos", Arrays.asList(TipoMantenimiento.values()));
+        model.addAttribute("prioridades", Arrays.asList(Prioridad.values()));
     }
 }

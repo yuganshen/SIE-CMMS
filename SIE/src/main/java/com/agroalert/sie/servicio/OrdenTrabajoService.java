@@ -486,7 +486,8 @@ public class OrdenTrabajoService {
 
     @Transactional(readOnly = true)
     public OrdenTrabajo obtenerPorId(Long id, Usuario usuario) {
-        OrdenTrabajo orden = buscarOrdenPorId(id);
+        OrdenTrabajo orden = ordenTrabajoRepository.findDetallePorId(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Orden de trabajo no encontrada con ID: " + id));
         if (usuario != null && usuario.getRol() == Rol.TECNICO) {
             if (orden.getTecnico() == null || !orden.getTecnico().getId().equals(usuario.getId())) {
                 throw new AccesoDenegadoException("No tiene permisos para acceder a esta orden de trabajo.");

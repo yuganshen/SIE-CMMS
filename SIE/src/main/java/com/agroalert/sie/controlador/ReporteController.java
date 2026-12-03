@@ -97,24 +97,28 @@ public class ReporteController {
 
     @GetMapping("/reportes")
     public String reportes(@ModelAttribute("filtro") FiltroReporteForm filtro, Model model) {
-        if (filtro.getFechaDesde() == null) filtro.setFechaDesde(LocalDate.now().minusMonths(6).withDayOfMonth(1));
+        if (filtro.getFechaDesde() == null) filtro.setFechaDesde(LocalDate.now().withDayOfMonth(1));
         if (filtro.getFechaHasta() == null) filtro.setFechaHasta(LocalDate.now());
         List<IndicadorEquipoDTO> indicadores = indicadorService.calcularIndicadores(filtro.getFechaDesde(), filtro.getFechaHasta(), filtro.getEquipoId());
         long totalCerradas = indicadorService.contarOrdenesCerradas(filtro.getFechaDesde(), filtro.getFechaHasta(), filtro.getEquipoId(), filtro.getTipo());
         BigDecimal disponibilidad = BigDecimal.ZERO;
         BigDecimal mttr = BigDecimal.ZERO;
+        BigDecimal mtbf = BigDecimal.ZERO;
         BigDecimal costo = BigDecimal.ZERO;
         int cantidadDisponibilidad = 0;
         int cantidadMttr = 0;
+        int cantidadMtbf = 0;
         for (IndicadorEquipoDTO indicador : indicadores) {
             if (indicador.getDisponibilidadPorcentaje() != null) { disponibilidad = disponibilidad.add(indicador.getDisponibilidadPorcentaje()); cantidadDisponibilidad++; }
             if (indicador.getMttr() != null) { mttr = mttr.add(indicador.getMttr()); cantidadMttr++; }
+            if (indicador.getMtbf() != null) { mtbf = mtbf.add(indicador.getMtbf()); cantidadMtbf++; }
             if (indicador.getCostoAcumulado() != null) costo = costo.add(indicador.getCostoAcumulado());
         }
         model.addAttribute("indicadores", indicadores);
         model.addAttribute("totalOrdenesCerradas", totalCerradas);
         model.addAttribute("disponibilidadGlobal", cantidadDisponibilidad == 0 ? BigDecimal.ZERO : disponibilidad.divide(BigDecimal.valueOf(cantidadDisponibilidad), 2, java.math.RoundingMode.HALF_UP));
         model.addAttribute("mttrPromedio", cantidadMttr == 0 ? null : mttr.divide(BigDecimal.valueOf(cantidadMttr), 2, java.math.RoundingMode.HALF_UP));
+        model.addAttribute("mtbfPromedio", cantidadMtbf == 0 ? null : mtbf.divide(BigDecimal.valueOf(cantidadMtbf), 2, java.math.RoundingMode.HALF_UP));
         model.addAttribute("costoTotalPeriodo", costo);
         model.addAttribute("equipos", equipoService.listarActivos()); model.addAttribute("tipos", TipoMantenimiento.values());
         return "reportes/lista";

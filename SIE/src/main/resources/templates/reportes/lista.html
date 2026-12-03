@@ -35,7 +35,7 @@
                 <td th:text="${#numbers.formatDecimal(d.horasPeriodo,1,'COMMA',2,'POINT')}"></td>
                 <td th:text="${#numbers.formatDecimal(d.horasParada,1,'COMMA',2,'POINT')}"></td>
                 <td th:text="${d.cantidadCorrectivas}"></td>
-                <td><span th:class="${d.disponibilidadPorcentaje != null and d.disponibilidadPorcentaje.compareTo(T(java.math.BigDecimal).valueOf(95)) >= 0 ? 'text-success fw-bold' : (d.disponibilidadPorcentaje != null and d.disponibilidadPorcentaje.compareTo(T(java.math.BigDecimal).valueOf(90)) >= 0 ? 'text-warning fw-bold' : 'text-danger fw-bold')}" th:text="${d.disponibilidadPorcentaje != null ? #numbers.formatDecimal(d.disponibilidadPorcentaje,1,'COMMA',2,'POINT') : '—'}"></span></td>
+                <td><span th:class="${d.disponibilidadPorcentaje != null and d.disponibilidadPorcentaje.doubleValue() >= 95 ? 'text-success fw-bold' : (d.disponibilidadPorcentaje != null and d.disponibilidadPorcentaje.doubleValue() >= 90 ? 'text-warning fw-bold' : 'text-danger fw-bold')}" th:text="${d.disponibilidadPorcentaje != null ? #numbers.formatDecimal(d.disponibilidadPorcentaje,1,'COMMA',2,'POINT') : '—'}"></span></td>
                 <td th:text="${d.mtbf != null ? #numbers.formatDecimal(d.mtbf,1,'COMMA',2,'POINT') : 'Sin fallas'}"></td>
                 <td th:text="${d.mttr != null ? #numbers.formatDecimal(d.mttr,1,'COMMA',2,'POINT') : '—'}"></td>
                 <td th:text="${d.costoAcumulado != null ? 'US$ ' + #numbers.formatDecimal(d.costoAcumulado,1,'COMMA',2,'POINT') : 'US$ 0,00'}"></td>
