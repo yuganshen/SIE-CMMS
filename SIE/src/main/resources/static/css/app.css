@@ -1,5 +1,18 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
+
+.botonn{
+    padding: 10px;
+    border-radius: 8px;
+    background-color: green;
+    text-decoration: underline;
+}
+.mover{
+    display: flex;
+    justify-content: center;
+}
+
+
 :root {
     --sidebar: #10312B;
     --sidebar-active: #1B433B;
@@ -37,6 +50,7 @@ body {
     color: #fff;
     display: flex;
     flex-direction: column;
+    justify-content: end;
     z-index: 100
 }
 
@@ -193,17 +207,24 @@ body {
     border-color: var(--primary) !important;
     color: #fff !important
 }
+.kpi-card1 {
+    padding: 18px;
+    background: yellow;
 
+
+}
+.kpi-card2 {
+    padding: 18px;
+    background: blue;
+}
 .kpi-card, .dashboard-card {
     background: #fff;
     border: 1px solid #E6E9EC;
     border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(16, 49, 43, .025)
+    box-shadow: 0 2px 8px rgba(16, 49, 43, .025);
 }
 
-.kpi-card {
-    padding: 18px
-}
+
 
 .kpi-label {
     font-size: 12px;
@@ -1322,3 +1343,4 @@ body {
         flex-wrap: wrap
     }
 }
+

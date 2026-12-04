@@ -22,6 +22,8 @@ public interface EquipoRepository extends JpaRepository<Equipo, Long>, JpaSpecif
 
     List<Equipo> findByActivoTrue();
 
+    List<Equipo> findByActivoTrueOrderByCodigoAsc();
+
     List<Equipo> findByTipoAndActivoTrue(TipoEquipo tipo);
 
     List<Equipo> findByEstadoAndActivoTrue(EstadoEquipo estado);

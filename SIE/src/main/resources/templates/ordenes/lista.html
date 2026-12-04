@@ -3,22 +3,109 @@
 <head th:replace="~{fragments/layout :: head('Órdenes de trabajo')}"></head>
 <body>
 <div th:replace="~{fragments/layout :: layout(~{::ordenesContent})}">
-<section th:fragment="ordenesContent">
-    <div class="page-header"><div><h1>Órdenes de trabajo</h1><p>Consulta y seguimiento de todas las órdenes</p></div><a th:if="${session.usuario.rol.name() == 'PLANNER'}" class="btn btn-brand" th:href="@{/ordenes/nueva}"><i class="bi bi-plus-lg me-1"></i>Nueva orden</a></div>
+    <section th:fragment="ordenesContent">
+        <div class="page-header">
+            <div>
+                <p>Consulta y seguimiento de todas las órdenes</p></div>
+            <a th:if="${session.usuario.rol.name() == 'PLANNER'}" class="btn btn-brand" th:href="@{/ordenes/nueva}"><i
+                    class="bi bi-plus-lg me-1"></i>Nueva orden</a></div>
 
-    <div class="filter-card mb-3">
-        <form th:action="@{/ordenes}" th:object="${filtro}" method="get">
-            <div class="row g-2"><div class="col-md"><label class="form-label small">Estado</label><select class="form-select" th:field="*{estado}"><option value="">Todos</option><option th:each="e:${estados}" th:value="${e}" th:text="${e}"></option></select></div><div class="col-md"><label class="form-label small">Tipo</label><select class="form-select" th:field="*{tipo}"><option value="">Todos</option><option th:each="t:${tipos}" th:value="${t}" th:text="${t}"></option></select></div><div class="col-md"><label class="form-label small">Prioridad</label><select class="form-select" th:field="*{prioridad}"><option value="">Todas</option><option th:each="p:${prioridades}" th:value="${p}" th:text="${p}"></option></select></div><div class="col-md"><label class="form-label small">Equipo</label><select class="form-select" th:field="*{equipoId}"><option value="">Todos</option><option th:each="e:${equipos}" th:value="${e.id}" th:text="${e.codigo + ' - ' + e.nombre}"></option></select></div><div class="col-md"><label class="form-label small">Técnico</label><select class="form-select" th:field="*{tecnicoId}"><option value="">Todos</option><option th:each="t:${tecnicos}" th:value="${t.id}" th:text="${t.nombreCompleto}"></option></select></div></div>
-            <div class="row g-2 align-items-end mt-1"><div class="col-md-3"><label class="form-label small">Desde</label><input class="form-control" type="date" th:field="*{fechaDesde}"></div><div class="col-md-3"><label class="form-label small">Hasta</label><input class="form-control" type="date" th:field="*{fechaHasta}"></div><div class="col-auto"><button class="btn btn-brand" type="submit">Filtrar</button></div></div>
-        </form>
-    </div>
+        <div class="filter-card mb-3">
+            <form th:action="@{/ordenes}" th:object="${filtro}" method="get">
+                <div class="row g-2">
+                    <div class="col-md"><label class="form-label small">Estado</label><select class="form-select"
+                                                                                              th:field="*{estado}">
+                        <option value="">Todos</option>
+                        <option th:each="e:${estados}" th:value="${e}" th:text="${e}"></option>
+                    </select></div>
+                    <div class="col-md"><label class="form-label small">Tipo</label><select class="form-select"
+                                                                                            th:field="*{tipo}">
+                        <option value="">Todos</option>
+                        <option th:each="t:${tipos}" th:value="${t}" th:text="${t}"></option>
+                    </select></div>
+                    <div class="col-md"><label class="form-label small">Prioridad</label><select class="form-select"
+                                                                                                 th:field="*{prioridad}">
+                        <option value="">Todas</option>
+                        <option th:each="p:${prioridades}" th:value="${p}" th:text="${p}"></option>
+                    </select></div>
+                    <div class="col-md"><label class="form-label small">Equipo</label><select class="form-select"
+                                                                                              th:field="*{equipoId}">
+                        <option value="">Todos</option>
+                        <option th:each="e:${equipos}" th:value="${e.id}"
+                                th:text="${e.codigo + ' - ' + e.nombre}"></option>
+                    </select></div>
+                    <div class="col-md"><label class="form-label small">Técnico</label><select class="form-select"
+                                                                                               th:field="*{tecnicoId}">
+                        <option value="">Todos</option>
+                        <option th:each="t:${tecnicos}" th:value="${t.id}" th:text="${t.nombreCompleto}"></option>
+                    </select></div>
+                </div>
+                <div class="row g-2 align-items-end mt-1">
+                    <div class="col-md-3"><label class="form-label small">Desde</label><input class="form-control"
+                                                                                              type="date"
+                                                                                              th:field="*{fechaDesde}">
+                    </div>
+                    <div class="col-md-3"><label class="form-label small">Hasta</label><input class="form-control"
+                                                                                              type="date"
+                                                                                              th:field="*{fechaHasta}">
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-brand" type="submit">Filtrar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
 
-    <div class="table-card overflow-auto">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2"><div class="estado-legend"><span class="badge-pill badge-CREADA">Creada</span><span class="badge-pill badge-APROBADA">Aprobada</span><span class="badge-pill badge-EN_EJECUCION">En ejecución</span><span class="badge-pill badge-EJECUTADA">Ejecutada</span><span class="badge-pill badge-CERRADA">Cerrada</span><span class="badge-pill badge-RECHAZADA">Rechazada</span></div><span class="small text-vencida"><i class="bi bi-circle-fill me-1"></i>Rojo: vencida</span></div>
-        <table class="table module-table align-middle mb-0"><thead><tr><th>CÓDIGO</th><th>EQUIPO</th><th>TIPO</th><th>PRIORIDAD</th><th>ESTADO</th><th>TÉCNICO</th><th>PROGRAMADA</th><th>ACCIONES</th></tr></thead><tbody><tr th:each="o:${ordenes}"><td class="fw-semibold" th:text="${o.codigo}"></td><td th:text="${o.equipo != null ? o.equipo.codigo + ' - ' + o.equipo.nombre : ''}"></td><td th:text="${o.tipo}"></td><td th:text="${o.prioridad}"></td><td><span class="badge-estado-orden" th:classappend="'badge-' + ${o.estado}" th:text="${o.estado}"></span></td><td th:text="${o.tecnico != null ? o.tecnico.nombreCompleto : 'Sin asignar'}"></td><td th:classappend="${o.isVencida()} ? 'text-vencida' : ''"><span th:text="${o.fechaProgramada != null ? #temporals.format(o.fechaProgramada,'dd/MM/yyyy') : ''}"></span><span th:if="${o.isVencida()}" th:text="' · vencida'"></span></td><td><a class="btn btn-sm btn-outline-secondary" th:href="@{/ordenes/{id}(id=${o.id})}">Ver</a></td></tr><tr th:if="${#lists.isEmpty(ordenes)}"><td colspan="8" class="text-center text-secondary py-4">No se encontraron órdenes de trabajo.</td></tr></tbody></table>
-        <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-2 small text-secondary"><span th:text="'Mostrando ' + ${ordenes.size()} + ' órdenes'"></span><div class="d-flex gap-2"><button class="btn btn-sm btn-light border" disabled>Anterior</button><button class="btn btn-sm btn-light border" disabled>Siguiente</button></div></div>
-    </div>
-</section>
+        <div class="table-card overflow-auto">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <div class="estado-legend"><span class="badge-pill badge-CREADA">Creada</span><span
+                        class="badge-pill badge-APROBADA">Aprobada</span><span class="badge-pill badge-EN_EJECUCION">En ejecución</span><span
+                        class="badge-pill badge-EJECUTADA">Ejecutada</span><span class="badge-pill badge-CERRADA">Cerrada</span><span
+                        class="badge-pill badge-RECHAZADA">Rechazada</span></div>
+                <span class="small text-vencida"><i class="bi bi-circle-fill me-1"></i>Rojo: vencida</span></div>
+            <table class="table module-table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>CÓDIGO</th>
+                    <th>EQUIPO</th>
+                    <th>TIPO</th>
+                    <th>PRIORIDAD</th>
+                    <th>ESTADO</th>
+                    <th>TÉCNICO</th>
+                    <th>PROGRAMADA</th>
+                    <th>ACCIONES</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="o:${ordenes}">
+                    <td class="fw-semibold" th:text="${o.codigo}"></td>
+                    <td th:text="${o.equipo != null ? o.equipo.codigo + ' - ' + o.equipo.nombre : ''}"></td>
+                    <td th:text="${o.tipo}"></td>
+                    <td th:text="${o.prioridad}"></td>
+                    <td><span class="badge-estado-orden" th:classappend="'badge-' + ${o.estado}"
+                              th:text="${o.estado}"></span></td>
+                    <td th:text="${o.tecnico != null ? o.tecnico.nombreCompleto : 'Sin asignar'}"></td>
+                    <td th:classappend="${o.isVencida()} ? 'text-vencida' : ''"><span
+                            th:text="${o.fechaProgramada != null ? #temporals.format(o.fechaProgramada,'dd/MM/yyyy') : ''}"></span><span
+                            th:if="${o.isVencida()}" th:text="' · vencida'"></span></td>
+                    <td><a class="btn btn-sm btn-outline-secondary" th:href="@{/ordenes/{id}(id=${o.id})}">Ver</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(ordenes)}">
+                    <td colspan="8" class="text-center text-secondary py-4">No se encontraron órdenes de trabajo.</td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-2 small text-secondary">
+                <span th:text="'Mostrando ' + ${ordenes.size()} + ' órdenes'"></span>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-light border" disabled>Anterior</button>
+                    <button class="btn btn-sm btn-light border" disabled>Siguiente</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="mover"><button class="botonn"><h1>Órdenes de trabajo</h1></button></div>
+    </section>
 </div>
 </body>
 </html>

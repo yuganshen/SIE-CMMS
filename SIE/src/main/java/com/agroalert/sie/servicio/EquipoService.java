@@ -34,7 +34,7 @@ public class EquipoService {
 
     @Transactional(readOnly = true)
     public List<Equipo> listarActivos() {
-        return equipoRepository.findByActivoTrue();
+        return equipoRepository.findByActivoTrueOrderByCodigoAsc();
     }
 
     @Transactional(readOnly = true)

@@ -3,51 +3,133 @@
 <head th:replace="~{fragments/layout :: head('Equipos')}"></head>
 <body>
 <div th:replace="~{fragments/layout :: layout(~{::equiposContent})}">
-<section th:fragment="equiposContent">
-    <div class="page-header">
-        <div><h1>Equipos</h1><p>Catálogo de equipos mineros y de planta</p></div>
-        <a class="btn btn-brand" href="#formulario-equipo"><i class="bi bi-plus-lg me-1"></i>Nuevo equipo</a>
-    </div>
+    <section th:fragment="equiposContent">
+        <div class="page-header">
+            <div><h1>Equipos</h1>
+                <p>Catálogo de equipos mineros y de planta</p></div>
+            <a class="btn btn-brand" href="#formulario-equipo"><i class="bi bi-plus-lg me-1"></i>Nuevo equipo</a>
+        </div>
 
-    <div class="filter-card mb-3">
-        <form th:action="@{/equipos}" method="get" class="row g-2 align-items-end">
-            <div class="col-md"><label class="form-label small">Buscar</label><input class="form-control" name="buscar" th:value="${filtroBuscar}" placeholder="Código o nombre"></div>
-            <div class="col-md"><label class="form-label small">Tipo</label><select class="form-select" name="tipo"><option value="">Todos</option><option th:each="t:${tiposEquipo}" th:value="${t}" th:text="${t}" th:selected="${t == filtroTipo}"></option></select></div>
-            <div class="col-md"><label class="form-label small">Ubicación</label><input class="form-control" name="ubicacion" th:value="${filtroUbicacion}" placeholder="Todas"></div>
-            <div class="col-md"><label class="form-label small">Criticidad</label><select class="form-select" name="criticidad"><option value="">Todas</option><option th:each="c:${criticidades}" th:value="${c}" th:text="${c}" th:selected="${c == filtroCriticidad}"></option></select></div>
-            <div class="col-md"><label class="form-label small">Estado</label><select class="form-select" name="estado"><option value="">Todos</option><option th:each="e:${estadosEquipo}" th:value="${e}" th:text="${e}" th:selected="${e == filtroEstado}"></option></select></div>
-            <div class="col-auto"><button class="btn btn-brand" type="submit">Filtrar</button></div>
-        </form>
-    </div>
+        <div class="filter-card mb-3">
+            <form th:action="@{/equipos}" method="get" class="row g-2 align-items-end">
+                <div class="col-md"><label class="form-label small">Buscar</label><input class="form-control"
+                                                                                         name="buscar"
+                                                                                         th:value="${filtroBuscar}"
+                                                                                         placeholder="Código o nombre">
+                </div>
+                <div class="col-md"><label class="form-label small">Tipo</label><select class="form-select" name="tipo">
+                    <option value="">Todos</option>
+                    <option th:each="t:${tiposEquipo}" th:value="${t}" th:text="${t}"
+                            th:selected="${t == filtroTipo}"></option>
+                </select></div>
+                <div class="col-md"><label class="form-label small">Ubicación</label><input class="form-control"
+                                                                                            name="ubicacion"
+                                                                                            th:value="${filtroUbicacion}"
+                                                                                            placeholder="Todas"></div>
+                <div class="col-md"><label class="form-label small">Criticidad</label><select class="form-select"
+                                                                                              name="criticidad">
+                    <option value="">Todas</option>
+                    <option th:each="c:${criticidades}" th:value="${c}" th:text="${c}"
+                            th:selected="${c == filtroCriticidad}"></option>
+                </select></div>
+                <div class="col-md"><label class="form-label small">Estado</label><select class="form-select"
+                                                                                          name="estado">
+                    <option value="">Todos</option>
+                    <option th:each="e:${estadosEquipo}" th:value="${e}" th:text="${e}"
+                            th:selected="${e == filtroEstado}"></option>
+                </select></div>
+                <div class="col-auto">
+                    <button class="btn btn-brand" type="submit">Filtrar</button>
+                </div>
+            </form>
+        </div>
 
-    <div class="table-card mb-3 overflow-auto">
-        <table class="table module-table align-middle mb-0">
-            <thead><tr><th>CÓDIGO</th><th>NOMBRE</th><th>TIPO</th><th>UBICACIÓN</th><th>CRITICIDAD</th><th>ESTADO</th><th>HORAS DE USO</th><th>ACCIONES</th></tr></thead>
-            <tbody>
-            <tr th:each="e:${equipos}"><td class="fw-semibold" th:text="${e.codigo}"></td><td th:text="${e.nombre}"></td><td th:text="${e.tipo}"></td><td th:text="${e.ubicacion}"></td><td><span class="badge-criticidad" th:classappend="'badge-' + ${e.criticidad}" th:text="${e.criticidad}"></span></td><td><span class="badge-estado-equipo" th:classappend="'badge-' + ${e.estado}" th:text="${e.estado}"></span></td><td th:text="${#numbers.formatDecimal(e.horasUso,1,'COMMA',0,'POINT')} + ' h'"></td><td><a class="btn btn-sm btn-outline-secondary" th:href="@{'/equipos/' + ${e.id}}">Ver detalle</a></td></tr>
-            <tr th:if="${#lists.isEmpty(equipos)}"><td colspan="8" class="text-center text-secondary py-4">No se encontraron equipos activos.</td></tr>
-            </tbody>
-        </table>
-        <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-2 small text-secondary"><span th:text="'Mostrando ' + ${equipos.size()} + ' de ' + ${equipos.size()} + ' equipos activos'"></span><div class="d-flex gap-2"><button class="btn btn-sm btn-light border" disabled>Anterior</button><button class="btn btn-sm btn-light border" disabled>Siguiente</button></div></div>
-    </div>
+        <div class="table-card mb-3 overflow-auto">
+            <table class="table module-table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>NOMBRE</th>
+                    <th>CÓDIGO</th>
+                    <th>TIPO</th>
+                    <th>UBICACIÓN</th>
+                    <th>CRITICIDAD</th>
+                    <th>ESTADO</th>
+                    <th>HORAS DE USO</th>
+                    <th>ACCIONES</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="e:${equipos}">
 
-    <div id="formulario-equipo" class="form-card">
-        <h2 class="card-title-custom" th:text="${modoEdicion} ? 'Editar equipo' : 'Nuevo equipo'">Nuevo equipo</h2>
-        <form th:object="${equipoForm}" th:action="${modoEdicion} ? @{'/equipos/' + ${equipoForm.id} + '/editar'} : @{/equipos/nuevo}" method="post">
-            <div class="row g-3">
-                <div class="col-md-3"><label class="form-label small">Código</label><input class="form-control" th:field="*{codigo}"><div class="text-danger small" th:errors="*{codigo}"></div></div>
-                <div class="col-md-3"><label class="form-label small">Nombre</label><input class="form-control" th:field="*{nombre}"><div class="text-danger small" th:errors="*{nombre}"></div></div>
-                <div class="col-md-3"><label class="form-label small">Tipo</label><select class="form-select" th:field="*{tipo}"><option th:each="t:${tiposEquipo}" th:value="${t}" th:text="${t}"></option></select></div>
-                <div class="col-md-3"><label class="form-label small">Ubicación</label><input class="form-control" th:field="*{ubicacion}"><div class="text-danger small" th:errors="*{ubicacion}"></div></div>
-                <div class="col-md-3"><label class="form-label small">Criticidad</label><select class="form-select" th:field="*{criticidad}"><option th:each="c:${criticidades}" th:value="${c}" th:text="${c}"></option></select></div>
-                <div class="col-md-3"><label class="form-label small">Estado</label><select class="form-select" th:field="*{estado}"><option th:each="e:${estadosEquipo}" th:value="${e}" th:text="${e}"></option></select></div>
-                <div class="col-md-3"><label class="form-label small">Horas de uso acumuladas</label><input type="number" step="0.01" min="0" class="form-control" th:field="*{horasUso}"><div class="text-danger small" th:errors="*{horasUso}"></div></div>
-                <div class="col-md-3 d-flex align-items-end gap-2"><button class="btn btn-brand" type="submit">Guardar</button><a class="btn btn-light border" th:href="@{/equipos}">Cancelar</a></div>
+                    <td th:text="${e.nombre}"></td>
+                    <td class="fw-semibold" th:text="${e.codigo}"></td>
+                    <td th:text="${e.tipo}"></td>
+                    <td th:text="${e.ubicacion}"></td>
+                    <td><span class="badge-criticidad" th:classappend="'badge-' + ${e.criticidad}"
+                              th:text="${e.criticidad}"></span></td>
+                    <td><span class="badge-estado-equipo" th:classappend="'badge-' + ${e.estado}"
+                              th:text="${e.estado}"></span></td>
+                    <td th:text="${#numbers.formatDecimal(e.horasUso,1,'COMMA',0,'POINT')} + ' h'"></td>
+                    <td><a class="btn btn-sm btn-outline-secondary" th:href="@{'/equipos/' + ${e.id}}">Ver detalle</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(equipos)}">
+                    <td colspan="8" class="text-center text-secondary py-4">No se encontraron equipos activos.</td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-2 small text-secondary">
+                <span th:text="'Mostrando ' + ${equipos.size()} + ' de ' + ${equipos.size()} + ' equipos activos'"></span>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-light border" disabled>Anterior</button>
+                    <button class="btn btn-sm btn-light border" disabled>Siguiente</button>
+                </div>
             </div>
-        </form>
-        <p class="small text-secondary mt-3 mb-0">Los equipos no se eliminan: se desactivan para conservar su historial.</p>
-    </div>
-</section>
+        </div>
+
+        <div id="formulario-equipo" class="form-card">
+            <h2 class="card-title-custom" th:text="${modoEdicion} ? 'Editar equipo' : 'Nuevo equipo'">Nuevo equipo</h2>
+            <form th:object="${equipoForm}"
+                  th:action="${modoEdicion} ? @{'/equipos/' + ${equipoForm.id} + '/editar'} : @{/equipos/nuevo}"
+                  method="post">
+                <div class="row g-3">
+                    <div class="col-md-3"><label class="form-label small">Código</label><input class="form-control"
+                                                                                               th:field="*{codigo}">
+                        <div class="text-danger small" th:errors="*{codigo}"></div>
+                    </div>
+                    <div class="col-md-3"><label class="form-label small">Nombre</label><input class="form-control"
+                                                                                               th:field="*{nombre}">
+                        <div class="text-danger small" th:errors="*{nombre}"></div>
+                    </div>
+                    <div class="col-md-3"><label class="form-label small">Tipo</label><select class="form-select"
+                                                                                              th:field="*{tipo}">
+                        <option th:each="t:${tiposEquipo}" th:value="${t}" th:text="${t}"></option>
+                    </select></div>
+                    <div class="col-md-3"><label class="form-label small">Ubicación</label><input class="form-control"
+                                                                                                  th:field="*{ubicacion}">
+                        <div class="text-danger small" th:errors="*{ubicacion}"></div>
+                    </div>
+                    <div class="col-md-3"><label class="form-label small">Criticidad</label><select class="form-select"
+                                                                                                    th:field="*{criticidad}">
+                        <option th:each="c:${criticidades}" th:value="${c}" th:text="${c}"></option>
+                    </select></div>
+                    <div class="col-md-3"><label class="form-label small">Estado</label><select class="form-select"
+                                                                                                th:field="*{estado}">
+                        <option th:each="e:${estadosEquipo}" th:value="${e}" th:text="${e}"></option>
+                    </select></div>
+                    <div class="col-md-3"><label class="form-label small">Horas de uso acumuladas</label><input
+                            type="number" step="0.01" min="0" class="form-control" th:field="*{horasUso}">
+                        <div class="text-danger small" th:errors="*{horasUso}"></div>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end gap-2">
+                        <button class="btn btn-brand" type="submit">Guardar</button>
+                        <a class="btn btn-light border" th:href="@{/equipos}">Cancelar</a></div>
+                </div>
+            </form>
+            <p class="small text-secondary mt-3 mb-0">Los equipos no se eliminan: se desactivan para conservar su
+                historial.</p>
+        </div>
+    </section>
 </div>
 </body>
 </html>

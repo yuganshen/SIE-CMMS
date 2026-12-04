@@ -8,9 +8,52 @@
     <div class="form-card">
         <form th:action="@{/ordenes/nueva}" th:object="${ordenForm}" method="post">
             <div class="row g-3">
-                <div class="col-md-6"><label class="form-label">Equipo activo</label><select id="equipoId" class="form-select" th:field="*{equipoId}"><option value="">Seleccione un equipo</option></select><div class="text-danger small" th:errors="*{equipoId}"></div></div>
-                <div class="col-md-3"><label class="form-label">Tipo de mantenimiento</label><select id="tipo" class="form-select" th:field="*{tipo}" onchange="document.getElementById('fechaFalla').disabled=this.value!='CORRECTIVO'"><option value="">Seleccione</option><option value="PREVENTIVO">PREVENTIVO</option><option value="CORRECTIVO">CORRECTIVO</option></select><div class="text-danger small" th:errors="*{tipo}"></div></div>
-                <div class="col-md-3"><label class="form-label">Prioridad</label><select class="form-select" th:field="*{prioridad}"><option value="">Seleccione</option><option value="ALTA">ALTA</option><option value="MEDIA">MEDIA</option><option value="BAJA">BAJA</option></select><div class="text-danger small" th:errors="*{prioridad}"></div></div><div class="col-md-6"><label class="form-label">Fecha programada</label><input type="date" class="form-control" th:field="*{fechaProgramada}"><div class="text-danger small" th:errors="*{fechaProgramada}"></div></div><div class="col-md-6"><label class="form-label">Fecha de falla</label><input id="fechaFalla" type="datetime-local" class="form-control" th:field="*{fechaFalla}" th:disabled="${ordenForm.tipo == null or ordenForm.tipo.name() != 'CORRECTIVO'}"><div class="text-danger small" th:errors="*{fechaFalla}"></div></div><div class="col-12"><label class="form-label">Descripción del trabajo</label><textarea class="form-control" rows="5" th:field="*{descripcion}" maxlength="500"></textarea><div class="text-danger small" th:errors="*{descripcion}"></div></div><div class="col-12 d-flex gap-2"><button class="btn btn-brand" type="submit">Crear orden</button><a class="btn btn-light border" th:href="@{/ordenes}">Cancelar</a></div></div>
+                <div class="col-md-6">
+                    <label class="form-label" for="equipoId">Equipo activo</label>
+                    <select id="equipoId" class="form-select" th:field="*{equipoId}">
+                        <option value="">Seleccione un equipo</option>
+                        <option th:each="eq : ${equipos}"
+                                th:value="${eq.id}"
+                                th:text="${eq.codigo + ' - ' + eq.nombre}"></option>
+                    </select>
+                    <div class="text-danger small" th:errors="*{equipoId}"></div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="tipo">Tipo de mantenimiento</label>
+                    <select id="tipo" class="form-select" th:field="*{tipo}" onchange="document.getElementById('fechaFalla').disabled=this.value!='CORRECTIVO'">
+                        <option value="">Seleccione</option>
+                        <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}"></option>
+                    </select>
+                    <div class="text-danger small" th:errors="*{tipo}"></div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="prioridad">Prioridad</label>
+                    <select id="prioridad" class="form-select" th:field="*{prioridad}">
+                        <option value="">Seleccione</option>
+                        <option th:each="p : ${prioridades}" th:value="${p}" th:text="${p}"></option>
+                    </select>
+                    <div class="text-danger small" th:errors="*{prioridad}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="fechaProgramada">Fecha programada</label>
+                    <input id="fechaProgramada" type="date" class="form-control" th:field="*{fechaProgramada}">
+                    <div class="text-danger small" th:errors="*{fechaProgramada}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="fechaFalla">Fecha de falla</label>
+                    <input id="fechaFalla" type="datetime-local" class="form-control" th:field="*{fechaFalla}" th:disabled="${ordenForm.tipo == null or ordenForm.tipo.name() != 'CORRECTIVO'}">
+                    <div class="text-danger small" th:errors="*{fechaFalla}"></div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="descripcion">Descripción del trabajo</label>
+                    <textarea id="descripcion" class="form-control" rows="5" th:field="*{descripcion}" maxlength="500"></textarea>
+                    <div class="text-danger small" th:errors="*{descripcion}"></div>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button class="btn btn-brand" type="submit">Crear orden</button>
+                    <a class="btn btn-light border" th:href="@{/ordenes}">Cancelar</a>
+                </div>
+            </div>
         </form>
     </div>
 </section>
